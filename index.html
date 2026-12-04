@@ -136,6 +136,7 @@ nav .add{width:58px;height:58px;border-radius:50%;background:var(--ink);color:#f
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-90px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;transition:transform .25s;z-index:20;white-space:nowrap}
 .toast.show{transform:translate(-50%,0)}
 .hide{display:none!important}
+.hs.lock{pointer-events:none}
 
 /* ===== room (raise a kid) ===== */
 .roomtop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:16px 0 12px}
@@ -471,7 +472,7 @@ nav .add{background:linear-gradient(180deg,#f6bd8a,#e39a5f)!important;border:4px
   <button class="btn ghost" id="importBtn">导入备份文件</button>
   <input type="file" id="importFile" accept=".json,application/json" class="hide">
   <button class="btn danger" id="resetBtn" style="margin-top:18px">清空所有数据</button>
-  <div class="muted" style="text-align:center;margin-top:14px">小预算 · 版本 2026.12.04f</div>
+  <div class="muted" style="text-align:center;margin-top:14px">小预算 · 版本 2026.12.04g</div>
 </div>
 
 <div class="modal" id="modal"><div class="mbox"><div id="mIll"></div><p id="mMsg"></p><input id="mInput" class="hide"><div class="mbtns"><button id="mNo">取消</button><button id="mYes">确定</button></div></div></div>
@@ -762,6 +763,9 @@ const ACT={
    {id:'date',e:'💕',n:'去约会',c:20,m:120,g:{happy:15},min:4,max:4}]}
 };
 ACT.dining=ACT.fridge; ACT.win2=ACT.win1;
+const canDo=(o,st)=>!(o.min!=null&&st<o.min)&&!(o.max!=null&&st>o.max);
+const hsOK=(id,k)=>{k=k||K();if(!k.g)return true;const st=stageOf(k);return ACT[id].o.some(o=>canDo(o,st))};
+function updateHB(){roomEl.querySelectorAll('[data-hs]').forEach(el=>{const ok=hsOK(el.dataset.hs);el.classList.toggle('lock',!ok);const b=el.nextElementSibling;if(b&&b.classList.contains('hb'))b.classList.toggle('hide',!ok)})}
 const LIFE=['宝宝','幼儿','小学','中学','上班','成家'];
 
 function newKid(name){return {name:name||'小豆',g:null,stats:{food:80,health:0,know:0,art:0,happy:0},cd:{},out:null,born:todayStr(),tick:Date.now()}}
@@ -944,7 +948,7 @@ function renderRoomCanvas(){
   roomEl.style.backgroundImage=`url(${IMG.room})`;
   let h='';
   for(const id in HS){const[x,y,w,hh]=HS[id].r;h+=`<div class="hs" data-hs="${id}" style="left:${x*100}%;top:${y*100}%;width:${w*100}%;height:${hh*100}%"></div><span class="hb" style="left:${(x+w/2)*100}%;top:${(y+hh*.25)*100}%">${HB_ICO[id]?ico(HB_ICO[id],'hbi'):HS[id].e}</span>`}
-  roomEl.innerHTML=h;
+  roomEl.innerHTML=h;updateHB();
   roomEl.appendChild(kidEl);roomEl.appendChild(blanketEl);
   roomEl.classList.toggle('out',!!k.out);
   kidEl.classList.toggle('gone',!!k.out||!k.g);
@@ -1011,7 +1015,7 @@ function openHS(id){
   $('actTitle').textContent=a.t;
   $('actList').innerHTML=a.o.map(o=>{
     const tooYoung=o.min!=null&&st<o.min,tooOld=o.max!=null&&st>o.max;
-    if(tooOld)return '';
+    if(tooOld||tooYoung)return '';
     const cd=o.cd&&k.cd[o.id]&&now-k.cd[o.id]<o.cd*60000;
     const poor=o.c>left;
     const sub=tooYoung?`${LIFE[o.min]}以后才可以`:cd?`刚刚做过，${Math.ceil((o.cd*60000-(now-k.cd[o.id]))/60000)} 分钟后再来`:
@@ -1048,7 +1052,7 @@ function choose(hsId,optId,btn){
 function growUp(){
   const k=K(),st=stageOf(k);sfx('buy');
   setTimeout(()=>{kidEl.classList.remove('hop');void kidEl.offsetWidth;kidEl.classList.add('hop');fx('🎉');fx('⭐');
-    say(st===5?'我要结婚啦！💍':`我长成${STAGES[st].n}啦！`);toast(`🎉 ${k.name}长成${STAGES[st].n}了！`);drawKid();renderKidCard();
+    say(st===5?'我要结婚啦！💍':`我长成${STAGES[st].n}啦！`);toast(`🎉 ${k.name}长成${STAGES[st].n}了！`);drawKid();renderKidCard();updateHB();
     showScene(st===5?sceneSrc('wedding'):sceneSrc('happy'),st===5?`💍 <b>${esc(k.name)}结婚啦！</b><small>成家立业，可以生下一代宝宝了</small>`:`🎉 <b>${esc(k.name)}长成${STAGES[st].n}啦！</b><small>谢谢你一直省钱照顾我</small>`,5000)},300);
 }
 function checkReturn(quiet){
@@ -1076,7 +1080,7 @@ function shakeEl(el){if(!el)return;el.classList.remove('shake');void el.offsetWi
 roomEl.addEventListener('click',e=>{
   if(e.target.closest('.kid')||e.target.closest('.scene'))return;
   if(e.target.closest('#outTag')){sceneHidden=false;renderRoomCanvas();sfx('open');return}
-  const h=e.target.closest('[data-hs]');if(h){openHS(h.dataset.hs);return}
+  const h=e.target.closest('[data-hs]');if(h&&hsOK(h.dataset.hs)){openHS(h.dataset.hs);return}
   sfx('soft');
 });
 /* drag the kid onto furniture */
@@ -1097,7 +1101,7 @@ kidEl.addEventListener('pointerup',e=>{
   const r=roomEl.getBoundingClientRect(),fx_=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
   const hit=Object.keys(HS).find(id=>{const[x,y,w,h]=HS[id].r;return fx_>=x&&fx_<=x+w&&fy>=y&&fy<=y+h});
   sfx('drop');drawKid();
-  if(hit)openHS(hit);else say('放我下来啦～');
+  if(hit&&hsOK(hit))openHS(hit);else if(hit)say('这个我还太小，长大才可以哦～');else say('放我下来啦～');
 });
 kidEl.addEventListener('pointercancel',()=>{if(kidDrag){kidDrag=null;kid.state='idle';kidEl.classList.remove('held');drawKid()}});
 window.addEventListener('resize',()=>{if(tab==='room')drawKid()});
