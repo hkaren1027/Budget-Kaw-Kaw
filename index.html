@@ -344,12 +344,12 @@ nav .add{background:linear-gradient(180deg,#f6bd8a,#e39a5f)!important;border:4px
 .nib{flex:none;width:40px;height:40px;border-radius:12px;background:#fff;box-shadow:0 3px 8px rgba(150,105,60,.16);font-size:20px;display:flex;align-items:center;justify-content:center;padding:0}
 .nib img.ci{width:28px;height:28px}
 .mbox.ip{width:min(360px,92vw);max-height:84vh;overflow-y:auto}
-.ipg{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-.ipg button,.ipe button{aspect-ratio:1;border-radius:14px;background:#fff;box-shadow:0 2px 6px rgba(150,105,60,.15);display:flex;align-items:center;justify-content:center;padding:4px}
-.ipi{width:100%;height:100%;object-fit:contain}
-.ips{font-size:12px;color:#a08d7a;margin:14px 0 8px;text-align:left}
-.ipe{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
-.ipe button{font-size:20px;padding:0}
+.ipg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.ipg button,.ipe button{position:relative;width:100%;height:0;padding:0 0 100%;border-radius:14px;background:#fff;box-shadow:0 2px 6px rgba(150,105,60,.15);overflow:hidden;min-width:0}
+.ipg button img.ipi{position:absolute;left:14%;top:14%;width:72%;height:72%;object-fit:contain}
+.ips{font-size:12px;color:#a08d7a;margin:14px 0 8px;text-align:left;clear:both}
+.ipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.ipe button span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px}
 .ce{font-size:22px;line-height:1}
 </style>
 </head>
@@ -459,7 +459,7 @@ nav .add{background:linear-gradient(180deg,#f6bd8a,#e39a5f)!important;border:4px
   <button class="btn ghost" id="importBtn">导入备份文件</button>
   <input type="file" id="importFile" accept=".json,application/json" class="hide">
   <button class="btn danger" id="resetBtn" style="margin-top:18px">清空所有数据</button>
-  <div class="muted" style="text-align:center;margin-top:14px">小预算 · 版本 2026.12.04c</div>
+  <div class="muted" style="text-align:center;margin-top:14px">小预算 · 版本 2026.12.04d</div>
 </div>
 
 <div class="modal" id="modal"><div class="mbox"><div id="mIll"></div><p id="mMsg"></p><input id="mInput" class="hide"><div class="mbtns"><button id="mNo">取消</button><button id="mYes">确定</button></div></div></div>
@@ -1191,7 +1191,7 @@ let newIc=null,icCb=null,dragCat=null;
 function openIcoPick(cb){
   icCb=cb;
   $('ipGrid').innerHTML=PICK_ICONS.filter(n=>ART['ico_'+n]).map(n=>`<button data-ip="i:${n}">${ico(n,'ipi')}</button>`).join('');
-  $('ipEmo').innerHTML=PICK_EMO.map(e=>`<button data-ip="e:${e}">${e}</button>`).join('');
+  $('ipEmo').innerHTML=PICK_EMO.map(e=>`<button data-ip="e:${e}"><span>${e}</span></button>`).join('');
   $('icoModal').classList.add('show');sfx('open');
 }
 $('icoModal').addEventListener('click',e=>{
