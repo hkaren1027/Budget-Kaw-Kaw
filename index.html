@@ -299,6 +299,18 @@ nav .add{background:linear-gradient(180deg,#f6bd8a,#e39a5f)!important;border:4px
 .scene .cap{display:flex;align-items:center;gap:10px;padding:12px 14px;color:#5a4a3f;font-size:14px;line-height:1.45}
 .scene .ct{flex:1}
 .scene .ct small{display:block;color:#a08d7a;font-size:12px}
+.scene .si{position:relative}
+.scene .cdn{position:absolute;top:12px;right:12px;display:none;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:18px;background:rgba(255,250,243,.93);box-shadow:0 4px 12px rgba(120,80,40,.22);color:#5a4a3f}
+.scene .cdn.on{display:flex}
+.scene .cdn svg{width:34px;height:34px;transform:rotate(-90deg)}
+.scene .cdn circle{fill:none;stroke-width:4}
+.scene .cdn .bg{stroke:#eedfcc}.scene .cdn .fg{stroke:#e0955a;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.scene .cdn b{display:block;font-size:17px;font-variant-numeric:tabular-nums;line-height:1.1}
+.scene .cdn small{display:block;font-size:11px;color:#a08d7a}
+.scene .mus{position:absolute;top:12px;left:12px;display:none;width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,250,243,.93);box-shadow:0 4px 12px rgba(120,80,40,.22);font-size:16px}
+.scene .mus.on{display:block;animation:mbob 1.2s ease-in-out infinite}
+.scene .mus.off{animation:none;opacity:.6}
+@keyframes mbob{50%{transform:translateY(-3px) rotate(-8deg)}}
 .scene .sx{flex:none;border:none;background:#fff;border-radius:14px;padding:9px 12px;font-size:13px;color:#5a4a3f;box-shadow:0 3px 8px rgba(150,105,60,.2)}
 .outtag{cursor:pointer}
 .hb{width:30px!important;height:30px!important;background:rgba(255,255,255,.92)!important}
@@ -459,7 +471,7 @@ nav .add{background:linear-gradient(180deg,#f6bd8a,#e39a5f)!important;border:4px
   <button class="btn ghost" id="importBtn">导入备份文件</button>
   <input type="file" id="importFile" accept=".json,application/json" class="hide">
   <button class="btn danger" id="resetBtn" style="margin-top:18px">清空所有数据</button>
-  <div class="muted" style="text-align:center;margin-top:14px">小预算 · 版本 2026.12.04e</div>
+  <div class="muted" style="text-align:center;margin-top:14px">小预算 · 版本 2026.12.04f</div>
 </div>
 
 <div class="modal" id="modal"><div class="mbox"><div id="mIll"></div><p id="mMsg"></p><input id="mInput" class="hide"><div class="mbtns"><button id="mNo">取消</button><button id="mYes">确定</button></div></div></div>
@@ -898,15 +910,32 @@ function sceneSrc(kind,kk){
   return null;
 }
 const sceneEl=document.createElement('div');sceneEl.className='scene';
-sceneEl.innerHTML='<div class="si"><img alt=""></div><div class="cap"><span class="ct"></span><button class="sx">回到房间</button></div>';
+sceneEl.innerHTML='<div class="si"><img alt=""><button class="mus" aria-label="音乐">🎵</button><div class="cdn"><svg viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="15"/><circle class="fg" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="0"/></svg><span><b>0:00</b><small></small></span></div></div><div class="cap"><span class="ct"></span><button class="sx">回到房间</button></div>';
 let sceneT=null,sceneHidden=false;
-function showScene(src,html,ms){
-  if(!src)return false;const img=sceneEl.querySelector('img');
+let sceneCd=null,cdTimer=null;
+/* opt: {cd:{until,total,label}, mus:'name'} */
+function showScene(src,html,ms,opt){
+  if(!src)return false;const img=sceneEl.querySelector('img');opt=opt||{};
   if(img.getAttribute('src')!==src){img.src=src;sceneEl.classList.remove('show');void sceneEl.offsetWidth}
   sceneEl.querySelector('.ct').innerHTML=html;sceneEl.classList.add('show');
-  clearTimeout(sceneT);if(ms)sceneT=setTimeout(hideScene,ms);return true;
+  clearTimeout(sceneT);if(ms)sceneT=setTimeout(hideScene,ms);
+  sceneCd=opt.cd||(ms&&opt.mus?{until:Date.now()+ms,total:ms,label:'后回房间'}:null);
+  const cdn=sceneEl.querySelector('.cdn');cdn.classList.toggle('on',!!sceneCd);
+  clearInterval(cdTimer);if(sceneCd){drawCd();cdTimer=setInterval(drawCd,250)}
+  if(opt.mus)playMusic(opt.mus);else if(!opt.keep)stopMusic();
+  const mb=sceneEl.querySelector('.mus');mb.classList.toggle('on',!!opt.mus||(opt.keep&&!!musCur));mb.classList.toggle('off',!!S.muted);
+  return true;
 }
-function hideScene(){sceneEl.classList.remove('show');clearTimeout(sceneT)}
+function drawCd(){
+  if(!sceneCd)return;const left=Math.max(0,sceneCd.until-Date.now()),cdn=sceneEl.querySelector('.cdn');
+  cdn.querySelector('b').textContent=fmtLeft(left);cdn.querySelector('small').textContent=sceneCd.label;
+  cdn.querySelector('.fg').style.strokeDashoffset=(94.25*(1-left/Math.max(1,sceneCd.total))).toFixed(2);
+  if(left<=0)clearInterval(cdTimer);
+}
+function hideScene(){sceneEl.classList.remove('show');clearTimeout(sceneT);clearInterval(cdTimer);sceneCd=null;stopMusic()}
+sceneEl.querySelector('.mus').addEventListener('click',e=>{e.stopPropagation();S.muted=!S.muted;save();
+  if(S.muted)stopMusic(true);else if(musWant)playMusic(musWant);
+  e.currentTarget.classList.toggle('off',!!S.muted);const sb=$('soundBtn');if(sb)drawSoundBtn()});
 sceneEl.querySelector('.sx').addEventListener('click',e=>{e.stopPropagation();hideScene();if(K().out)sceneHidden=true;sfx('close')});
 sceneEl.addEventListener('pointerdown',e=>e.stopPropagation());
 function outCaption(){const k=K(),o=k.out;return `${o.e} <b>${esc(k.name)}${esc(o.n.replace(/（.*）/,''))}中</b><small>${fmtLeft(Math.max(0,o.until-Date.now()))} 后回来 · 回来时 ${gainText(o.g)}${o.earn?' · +'+o.earn+'⭐':''}</small>`}
@@ -921,7 +950,7 @@ function renderRoomCanvas(){
   kidEl.classList.toggle('gone',!!k.out||!k.g);
   if(k.out){const left=Math.max(0,k.out.until-Date.now());roomEl.insertAdjacentHTML('beforeend',`<div class="outtag" id="outTag">${k.out.e} ${esc(k.name)}${esc(k.out.n.replace(/（.*）/,''))}中 · ${fmtLeft(left)} 后回来</div>`)}
   roomEl.appendChild(sceneEl);
-  if(k.out&&!sceneHidden){const kind=OUT_SCN[k.out.id];showScene(sceneSrc(kind)||sceneSrc(kind==='tutor'?'school':'walk'),outCaption())}
+  if(k.out&&!sceneHidden){const kind=OUT_SCN[k.out.id];showScene(sceneSrc(kind)||sceneSrc(kind==='tutor'?'school':'walk'),outCaption(),0,{mus:MUS_OF[k.out.id]||'play',cd:{until:k.out.until,total:k.out.until-(k.out.start||k.out.until-60000),label:'后回家'}})}
   drawKid();
 }
 function fmtLeft(ms){const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+pad(m):m)+':'+pad(x)}
@@ -997,7 +1026,7 @@ function choose(hsId,optId,btn){
   S.game.used+=o.c;if(o.cd)k.cd[o.id]=now;
   hide();if(o.c)sfx('buy');
   if(a.out){
-    k.out={id:o.id,n:o.n,e:o.e,until:now+o.m*60000,g:o.g,earn:o.earn||0};save();
+    k.out={id:o.id,n:o.n,e:o.e,start:now,until:now+o.m*60000,g:o.g,earn:o.earn||0};save();
     sceneHidden=false;
     goTo('door',()=>{showScene(sceneSrc('leave'),`👋 <b>${esc(k.name)}出门啦</b><small>${esc(o.n)}</small>`,2200);
       perform('door','door',['👋'],'我出门啦，等我回来哦！',2200,()=>{kidEl.classList.add('gone');renderRoomCanvas();renderKidCard();$('ptsBadge').innerHTML=ico('star','sti')+earned().left})});
@@ -1007,14 +1036,14 @@ function choose(hsId,optId,btn){
   const fxs=[o.e,'✨'],done=()=>{fx(gainText(o.g));if(grew)growUp();renderKidCard();$('ptsBadge').innerHTML=ico('star','sti')+earned().left};
   if(a.food){
     const cap=`${o.e} <b>${esc(k.name)}在吃${esc(o.n)}</b><small>${gainText(o.g)}</small>`;
-    goTo('fridge',()=>{showScene(sceneSrc('fridge'),`🧊 <b>${esc(k.name)}打开冰箱找吃的</b><small>选了${esc(o.n)}</small>`,2400);
-      perform('fridge','stand',[o.e],'有什么好吃的？',1600,()=>goTo('dining',()=>{perform('dining','eat',[o.e,'😋'],'好好吃！',7000);showScene(sceneSrc(ACT_SCN[o.id]),cap,7000);done()}))});
+    goTo('fridge',()=>{showScene(sceneSrc('fridge'),`🧊 <b>${esc(k.name)}打开冰箱找吃的</b><small>选了${esc(o.n)}</small>`,0,{mus:'yum'});
+      perform('fridge','stand',[o.e],'有什么好吃的？',1600,()=>goTo('dining',()=>{perform('dining','eat',[o.e,'😋'],'好好吃！',7000);showScene(sceneSrc(ACT_SCN[o.id])||sceneSrc('eat'),cap,7000,{mus:'yum'});done()}))});
     return;
   }
   const lines={nap:'晚安～',tv:'看卡通啦！',rest:'休息一下～',pic:'这本好好看',book:'看书中…',paint:'我在画画！',craft:'做手工好好玩',hw:'认真写作业',class:'我在上网课',game:'再玩一局！',piano:'叮叮咚咚～',look:new Date().getHours()>=19||new Date().getHours()<6?'外面好多星星 🌙':'今天天气真好 ☀️'};
   const dur=o.id==='nap'?10000:8000,kind=ACT_SCN[o.id];
   goTo(hsId,()=>{perform(hsId,null,o.id==='nap'?['💤']:fxs,lines[o.id],dur);
-    showScene(sceneSrc(kind)||(kind==='rest'?sceneSrc('tv'):null),`${o.e} <b>${esc(k.name)} · ${esc(o.n)}</b><small>${lines[o.id]} · ${gainText(o.g)}</small>`,dur);done()});
+    showScene(sceneSrc(kind)||(kind==='rest'?sceneSrc('tv'):null),`${o.e} <b>${esc(k.name)} · ${esc(o.n)}</b><small>${lines[o.id]} · ${gainText(o.g)}</small>`,dur,{mus:MUS_OF[o.id]||'calm'});done()});
 }
 function growUp(){
   const k=K(),st=stageOf(k);sfx('buy');
@@ -1321,6 +1350,50 @@ const SFX={
   meow:()=>{tone(700,.12,'sawtooth',.03,950);tone(950,.25,'sawtooth',.03,600,.12)}
 };
 function sfx(n){try{SFX[n]&&SFX[n]()}catch(e){}}
+/* ---------- background music (generated, loops) ---------- */
+const MUS_OF={milk:'yum',fruit:'yum',bento:'yum',cake:'yum',nap:'lullaby',tv:'cheer',rest:'cheer',pic:'calm',book:'calm',paint:'play',craft:'play',hw:'calm',class:'calm',game:'chip',piano:'piano',look:'calm',
+  park:'play',kinder:'cheer',school:'calm',tutor:'calm',sport:'sport',artc:'play',music:'piano',work:'lofi',date:'love'};
+/* notes: semitones from C5 (0=C5), '.'=rest; each entry one step */
+const SONGS={
+  lullaby:{bpm:66,step:1,w:'sine',v:.09,mel:[7,'.',4,'.',7,'.',4,'.',5,4,2,'.',0,'.','.','.',2,'.',4,'.',5,'.',7,'.',9,7,5,'.',4,'.','.','.'],bass:[-24,'.','.','.',-19,'.','.','.',-17,'.','.','.',-24,'.','.','.']},
+  yum:{bpm:132,step:.5,w:'triangle',v:.07,mel:[0,4,7,4,9,7,4,'.',5,9,12,9,7,'.',4,'.',2,5,9,5,7,4,0,'.',2,4,5,7,4,'.',0,'.'],bass:[-24,'.',-17,'.',-19,'.',-17,'.'],drum:1},
+  cheer:{bpm:120,step:.5,w:'triangle',v:.07,mel:[7,7,9,7,12,'.',11,'.',7,7,9,7,14,'.',12,'.',7,7,19,16,12,11,9,'.',17,17,16,12,14,12,'.','.'],bass:[-24,'.',-12,'.',-19,'.',-17,'.'],drum:1},
+  calm:{bpm:84,step:.5,w:'sine',v:.08,mel:[4,'.',7,'.',11,'.',7,'.',2,'.',5,'.',9,'.',5,'.',0,'.',4,'.',7,'.',4,'.',-1,'.',2,'.',7,'.','.','.'],bass:[-20,'.','.','.',-22,'.','.','.',-24,'.','.','.',-17,'.','.','.']},
+  play:{bpm:126,step:.5,w:'triangle',v:.07,mel:[0,2,4,7,4,2,0,'.',7,9,7,4,2,'.','.','.',4,5,7,9,12,9,7,'.',5,4,2,4,0,'.','.','.'],bass:[-24,'.',-17,'.',-22,'.',-17,'.'],drum:1},
+  piano:{bpm:96,step:.5,w:'piano',v:.09,mel:[12,7,4,7,12,7,4,7,14,9,5,9,14,9,5,9,11,7,2,7,11,7,2,7,12,7,4,7,12,'.','.','.'],bass:[-24,'.','.','.',-19,'.','.','.',-17,'.','.','.',-24,'.','.','.']},
+  chip:{bpm:150,step:.5,w:'square',v:.035,mel:[12,'.',12,16,19,'.',16,'.',14,'.',14,17,21,'.',17,'.',12,16,19,24,19,16,12,'.',11,'.',14,'.',12,'.','.','.'],bass:[-12,'.',-12,'.',-10,'.',-10,'.'],drum:1},
+  sport:{bpm:144,step:.5,w:'square',v:.035,mel:[7,'.',7,9,11,'.',7,'.',12,'.',11,9,7,'.','.','.',5,'.',5,7,9,'.',5,'.',7,9,11,12,14,'.','.','.'],bass:[-17,-17,-5,-17,-19,-19,-7,-19],drum:2},
+  lofi:{bpm:76,step:.5,w:'sine',v:.08,mel:[9,'.',7,'.',4,'.','.','.',5,'.',4,'.',2,'.','.','.',4,'.',7,'.',9,'.',12,'.',11,'.',7,'.','.','.','.','.'],bass:[-27,'.','.','.',-22,'.','.','.',-24,'.','.','.',-20,'.','.','.'],drum:1},
+  love:{bpm:80,step:.5,w:'sine',v:.08,mel:[4,'.',7,12,11,'.',7,'.',9,'.',5,9,7,'.','.','.',4,'.',7,12,14,'.',12,'.',11,9,7,9,12,'.','.','.'],bass:[-24,'.','.','.',-19,'.','.','.',-22,'.','.','.',-17,'.','.','.']}
+};
+let musCur=null,musWant=null,musGain=null,musTimer=null,musPos=0,musNext=0;
+function mNote(a,dest,f,t,d,w,v){
+  const o=a.createOscillator(),g=a.createGain();
+  if(w==='piano'){o.type='triangle';const o2=a.createOscillator();o2.type='sine';o2.frequency.value=f*2;const g2=a.createGain();g2.gain.setValueAtTime(v*.3,t);g2.gain.exponentialRampToValueAtTime(.0001,t+d*1.6);o2.connect(g2);g2.connect(dest);o2.start(t);o2.stop(t+d*1.7)}
+  else o.type=w;
+  o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);
+  g.gain.exponentialRampToValueAtTime(.0001,t+(w==='piano'?d*1.6:d*.95));o.connect(g);g.connect(dest);o.start(t);o.stop(t+d*1.7);
+}
+function mDrum(a,dest,t,kick){const len=Math.floor(a.sampleRate*.06),buf=a.createBuffer(1,len,a.sampleRate),c=buf.getChannelData(0);for(let i=0;i<len;i++)c[i]=(Math.random()*2-1)*(1-i/len);
+  const s=a.createBufferSource();s.buffer=buf;const f=a.createBiquadFilter();f.type=kick?'lowpass':'highpass';f.frequency.value=kick?180:5000;const g=a.createGain();g.gain.value=kick?.5:.12;s.connect(f);f.connect(g);g.connect(dest);s.start(t)}
+function playMusic(name){
+  musWant=name;if(S.muted)return;const a=actx();if(!a||!SONGS[name])return;
+  if(musCur===name&&musGain)return;stopMusic(true);
+  musCur=name;const sg=SONGS[name];musGain=a.createGain();musGain.gain.setValueAtTime(.0001,a.currentTime);musGain.gain.exponentialRampToValueAtTime(1,a.currentTime+.8);musGain.connect(a.destination);
+  musPos=0;musNext=a.currentTime+.1;const g=musGain;
+  musTimer=setInterval(()=>{
+    if(g!==musGain)return;const sp=60/sg.bpm*sg.step;
+    while(musNext<a.currentTime+.4){
+      const n=sg.mel[musPos%sg.mel.length];if(n!=='.')mNote(a,g,523.25*Math.pow(2,n/12),musNext,sp*1.8,sg.w,sg.v);
+      const b=sg.bass[musPos%sg.bass.length];if(b!=='.')mNote(a,g,523.25*Math.pow(2,b/12),musNext,sp*(sg.step<1?2.2:3.5),'sine',sg.v*.9);
+      if(sg.drum){if(musPos%4===0)mDrum(a,g,musNext,1);if(sg.drum>1?musPos%2===1:musPos%4===2)mDrum(a,g,musNext,0)}
+      musPos++;musNext+=sp;
+    }},120);
+}
+function stopMusic(keepWant){if(!keepWant)musWant=null;clearInterval(musTimer);musTimer=null;
+  if(musGain&&AC){const g=musGain,t=AC.currentTime;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value||.5,t);g.gain.exponentialRampToValueAtTime(.0001,t+.5)}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}},700)}
+  musGain=null;musCur=null}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMusic(true);else if(musWant&&sceneEl.classList.contains('show'))playMusic(musWant)});
 const SFXMAP=[
   ['[data-ip],#ipNo,#icoModal,[data-ico],#sNewIco,[data-pickback],#saveBtn,#delBtn,[data-opt],[data-kidbtn],[data-pick],#pickModal,#mYes,#mNo,#roomBox,#soundBtn',null],
   ['#addBtn,[data-edit],#openSet,#editBudget,#addForDay,#exportBtn,#importBtn','open'],
@@ -1334,7 +1407,7 @@ const SFXMAP=[
 document.addEventListener('pointerdown',()=>actx(),{passive:true});
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;for(const[sel,n] of SFXMAP){if(t.closest(sel)){if(n)sfx(n);return}}sfx('soft')},true);
 function drawSoundBtn(){$('soundBtn').textContent=S.muted?'🔇 音效：关':'🔊 音效：开'}
-$('soundBtn').onclick=()=>{S.muted=!S.muted;save();drawSoundBtn();sfx('coin')};
+$('soundBtn').onclick=()=>{S.muted=!S.muted;save();drawSoundBtn();if(S.muted)stopMusic(true);sfx('coin')};
 window.addEventListener('pagehide',save);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
