@@ -364,6 +364,36 @@ nav .add{background:linear-gradient(180deg,#f6bd8a,#e39a5f)!important;border:4px
 .ipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 .ipe button span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px}
 .ce{font-size:22px;line-height:1}
+/* money page */
+.mtop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:16px 0 12px}.mtop h3{margin:0;font-size:18px}
+.card h3 .sm{font-size:12px;font-weight:400;color:var(--sub);margin-left:6px}
+.salrow{display:flex;justify-content:space-between;align-items:center;background:#f6ecdf;border-radius:16px;padding:12px 14px;margin:6px 0 14px;width:100%;text-align:left}
+.salrow b{font-size:20px}
+.big{font-size:30px;font-weight:800;line-height:1.15}
+.pbar{display:flex;height:18px;border-radius:10px;overflow:hidden;background:#f1e4d3;margin:12px 0 10px}
+.pbar i{display:block;height:100%}
+.pleg{display:grid;grid-template-columns:1fr auto auto;gap:6px 12px;font-size:14px;align-items:center}
+.pleg .d{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.pleg .r{text-align:right;font-variant-numeric:tabular-nums}.pleg .p{color:var(--sub);text-align:right;min-width:42px}
+.pgrp{font-size:13px;color:var(--sub);margin:16px 2px 2px;display:flex;justify-content:space-between}
+.pit{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1.5px dashed #eadac6;width:100%;text-align:left}
+.pit .t{flex:1;min-width:0}.pit .t div:first-child{font-weight:600}
+.pit .a{font-weight:700;font-variant-numeric:tabular-nums}
+.pit.offc{opacity:.45}
+.addrow{display:flex;gap:8px;margin-top:12px}.addrow .btn{margin:0;padding:12px;font-size:15px}
+.ccm{padding:12px 2px;border-bottom:1.5px dashed #eadac6;width:100%;text-align:left;display:block}
+.ccm .h{display:flex;justify-content:space-between;align-items:baseline}.ccm .h b{font-size:16px}
+.ccm .bal{font-weight:800;font-size:17px}
+.ccm .g{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px;font-size:12px;color:var(--sub)}
+.ccm .g span b{display:block;color:var(--ink);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.ccchart{display:flex;align-items:flex-end;gap:6px;height:90px;margin:8px 0 4px}
+.ccchart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:var(--sub)}
+.ccchart i{display:block;width:70%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#f3b47e,#e0955a);min-height:3px;margin-bottom:4px}
+.ccchart div.now i{background:linear-gradient(180deg,#e88a6a,#c8573e)}
+.kchips{display:flex;gap:8px;margin-bottom:10px}.kchips button{flex:1;padding:11px;border-radius:14px;background:#f6ecdf;font-weight:600}
+.kchips button.on{background:linear-gradient(180deg,#f3b47e,#e0955a);color:#fff}
+.prev{background:#f6ecdf;border-radius:14px;padding:10px 14px;margin-bottom:10px;font-size:14px;display:flex;justify-content:space-between}
+.hint{font-size:12px;color:var(--sub);margin:-4px 4px 10px}
 </style>
 </head>
 <body>
@@ -381,6 +411,7 @@ nav .add{background:linear-gradient(180deg,#f6bd8a,#e39a5f)!important;border:4px
     <button class="backlink hide" id="backHist">‹ 返回月份列表</button>
     <div class="card" id="mainCard"></div>
     <button class="homecard" id="homeCard"></button>
+    <button class="homecard" id="moneyCard"></button>
     <div id="tipBox"></div>
     <div class="grid2" id="statGrid"></div>
     <div class="card spend-card"><div class="peek" id="spendPeek"></div><h3><span id="flowerIc"></span>花在哪里</h3><div id="catBox"></div></div>
@@ -429,6 +460,12 @@ nav .add{background:linear-gradient(180deg,#f6bd8a,#e39a5f)!important;border:4px
     <div class="roomcard" id="familyBox"></div>
     <div class="muted" id="roomSave" style="text-align:center;margin:14px 0 4px;color:#a08d7a"></div>
   </section>
+  <!-- MONEY: next month plan + credit card -->
+  <section id="v-money" class="hide">
+    <div class="mtop"><button class="backlink" data-go="home">‹ 返回</button><h3>还款计划</h3><span></span></div>
+    <div class="card" id="planBox"></div>
+    <div class="card" id="ccBox"></div>
+  </section>
 </div>
 
 <nav>
@@ -472,7 +509,32 @@ nav .add{background:linear-gradient(180deg,#f6bd8a,#e39a5f)!important;border:4px
   <button class="btn ghost" id="importBtn">导入备份文件</button>
   <input type="file" id="importFile" accept=".json,application/json" class="hide">
   <button class="btn danger" id="resetBtn" style="margin-top:18px">清空所有数据</button>
-  <div class="muted" style="text-align:center;margin-top:14px">小预算 · 版本 2026.12.04g</div>
+  <div class="muted" style="text-align:center;margin-top:14px">小预算 · 版本 2026.12.05</div>
+</div>
+
+<div class="sheet" id="ccSheet">
+  <div class="grab"></div>
+  <h2><span id="ccTitle">信用卡月份</span><button class="muted" data-close>取消</button></h2>
+  <div class="field"><label>月份</label><input id="ccYm" type="month"></div>
+  <div class="field"><label>上期账单</label><input id="ccPrev" type="text" inputmode="decimal" placeholder="0.00"></div>
+  <div class="hint">自动带入上个月的余额，可以改</div>
+  <div class="field"><label>本月消费</label><input id="ccSpend" type="text" inputmode="decimal" placeholder="0.00"></div>
+  <div class="field"><label>已还</label><input id="ccPaid" type="text" inputmode="decimal" placeholder="0.00"></div>
+  <div class="prev" id="ccCalc"></div>
+  <button class="btn" id="ccSave">保存</button>
+  <button class="btn danger hide" id="ccDel">删除这个月</button>
+</div>
+
+<div class="sheet" id="plSheet">
+  <div class="grab"></div>
+  <h2><span id="plTitle">下个月的开销</span><button class="muted" data-close>取消</button></h2>
+  <div class="kchips" id="plKind"><button data-k="debt">💳 还债</button><button data-k="fixed">🏠 固定开销</button></div>
+  <div class="field"><label>名称</label><input id="plName" type="text" placeholder="例如：SPayLater、房租、电话费" maxlength="20"></div>
+  <div class="field"><label>金额</label><input id="plAmt" type="text" inputmode="decimal" placeholder="0.00"></div>
+  <div class="field"><label>剩几期</label><input id="plLeft" type="text" inputmode="numeric" placeholder="不用填（每个月都有）"></div>
+  <div class="hint">分期付款可以填剩几期，每过一个月按「过了一个月」会自动减一期</div>
+  <button class="btn" id="plSave">保存</button>
+  <button class="btn danger hide" id="plDel">删除</button>
 </div>
 
 <div class="modal" id="modal"><div class="mbox"><div id="mIll"></div><p id="mMsg"></p><input id="mInput" class="hide"><div class="mbtns"><button id="mNo">取消</button><button id="mYes">确定</button></div></div></div>
@@ -1145,15 +1207,16 @@ function renderHomeCard(){
 function render(){
   $('mTitle').textContent=ymLabel(viewYM);
   const st=stats(viewYM);
-  ['home','cal','list','hist','room'].forEach(t=>$('v-'+t).classList.toggle('hide',t!==tab));
+  ['home','cal','list','hist','room','money'].forEach(t=>$('v-'+t).classList.toggle('hide',t!==tab));
   $('hMonth').style.visibility=(tab==='cal'||tab==='list')?'visible':'hidden';
-  $('hdr').classList.toggle('hide',tab==='room');
+  $('hdr').classList.toggle('hide',tab==='room'||tab==='money');
   $('backHist').classList.toggle('hide',!(fromHist&&tab==='home'));
   document.querySelectorAll('nav [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===tab));
   if(tab!=='room')stopKid();
   if(tab==='hist'){renderHist();return}
   if(tab==='room'){renderRoom();return}
-  if(tab==='home') renderHome(st); else if(tab==='cal') renderCal(st); else renderList(st);
+  if(tab==='money'){renderMoney();return}
+  if(tab==='home'){renderHome(st);drawMoneyCard()} else if(tab==='cal') renderCal(st); else renderList(st);
 }
 
 /* ---------- sheets ---------- */
@@ -1208,6 +1271,7 @@ document.body.addEventListener('click',e=>{
   const it=t.closest('[data-edit]'); if(it){openAdd(+it.dataset.edit);return}
   const sh=t.closest('[data-shift]'); if(sh){shiftMonth(+sh.dataset.shift);return}
   const go=t.closest('[data-go]'); if(go){tab=go.dataset.go;fromHist=false;selUid=null;if(tab==='hist')viewYM=curYM();render();window.scrollTo(0,0);return}
+  if(t.closest('#moneyCard')){tab='money';render();window.scrollTo(0,0);return}
   if(t.closest('#homeCard')){tab='room';selUid=null;render();window.scrollTo(0,0);return}
   const ym=t.closest('[data-ym]'); if(ym){viewYM=ym.dataset.ym;tab='home';fromHist=true;selDay=null;render();window.scrollTo(0,0);return}
   if(t.closest('#backHist')){tab='hist';fromHist=false;render();window.scrollTo(0,0);return}
@@ -1216,6 +1280,146 @@ document.body.addEventListener('click',e=>{
   // room
   const kb=t.closest('[data-kidbtn]'); if(kb){kb.dataset.kidbtn==='baby'?nextGen():renameKid();return}
   const op=t.closest('[data-opt]'); if(op){const[a,b]=op.dataset.opt.split('|');choose(a,b,op);return}
+});
+
+/* ---------- money: credit card + next month plan ---------- */
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function moneyData(){
+  if(!Array.isArray(S.cc))S.cc=[];
+  if(!S.plan)S.plan={salary:0,items:[],cc:{on:true,amt:null}};
+  if(!S.plan.cc)S.plan.cc={on:true,amt:null};
+}
+const ccSorted=()=>S.cc.slice().sort((a,b)=>a.ym<b.ym?-1:1);
+const ccTot=m=>Math.round((m.prev+m.spend)*100)/100, ccBal=m=>Math.round((m.prev+m.spend-m.paid)*100)/100;
+const ymZh=ym=>ym.slice(0,4)+'年'+(+ym.slice(5))+'月';
+const ymEn=ym=>MON[+ym.slice(5)-1]+' '+ym.slice(0,4);
+function ccLatest(){const l=ccSorted();return l[l.length-1]||null}
+function ccPlanAmt(){const p=S.plan.cc;if(p.amt!=null)return p.amt;const l=ccLatest();return l?Math.max(0,ccBal(l)):0}
+function planCalc(){
+  moneyData();const P=S.plan;
+  const items=P.items.filter(i=>i.left==null||i.left>0);
+  let debt=items.filter(i=>i.kind==='debt').reduce((a,i)=>a+i.amt,0);
+  const fixed=items.filter(i=>i.kind==='fixed').reduce((a,i)=>a+i.amt,0);
+  const cc=P.cc.on&&ccLatest()?ccPlanAmt():0;debt+=cc;
+  const sal=P.salary||0,total=debt+fixed;
+  return {sal,debt,fixed,cc,total,left:sal-total,pd:sal?debt/sal*100:0,pf:sal?fixed/sal*100:0,pl:sal?Math.max(0,sal-total)/sal*100:0};
+}
+const pct=n=>(Math.round(n*10)/10)+'%';
+function drawMoneyCard(){
+  moneyData();const c=planCalc(),hasPlan=c.sal||c.total;
+  $('moneyCard').innerHTML=`${ico('wallet','hci')}<span class="t"><b>还款计划 · 信用卡</b><span class="muted">${
+    hasPlan?(c.sal?`下个月要还债 ${money(c.debt)}，占薪水 ${pct(c.pd)}`:`下个月要付 ${money(c.total)}，填薪水看占多少 %`)
+    :'记录信用卡，算算下个月薪水要还多少债'}</span></span><span class="muted">›</span>`;
+}
+function renderMoney(){
+  moneyData();const P=S.plan,c=planCalc(),l=ccLatest();
+  const row=i=>{const off=i.left!=null&&i.left<=0;return `<button class="pit${off?' offc':''}" data-pl="${i.id}"><div class="t"><div>${esc(i.name)}</div>${i.left!=null?`<div class="muted">${off?'已经还完':'还剩 '+i.left+' 期'}</div>`:''}</div><span class="a">${money(i.amt)}</span></button>`};
+  const debts=P.items.filter(i=>i.kind==='debt'),fixeds=P.items.filter(i=>i.kind==='fixed');
+  const ccRow=l?`<button class="pit${P.cc.on?'':' offc'}" data-pl="cc"><div class="t"><div>信用卡</div><div class="muted">${P.cc.on?(P.cc.amt==null?'用最新余额（'+ymZh(l.ym)+'）':'自己填的金额'):'没有算进去'}</div></div><span class="a">${money(ccPlanAmt())}</span></button>`:'';
+  const over=c.sal&&c.left<0;
+  $('planBox').innerHTML=`<h3>下个月拿到薪水<span class="sm">先算好要付多少</span></h3>
+    <button class="salrow" id="salBtn"><span class="muted">薪水</span><b>${c.sal?money(c.sal):'点这里填 ›'}</b></button>
+    ${c.sal?`<div class="muted">要还债</div><div class="big">${money(c.debt)} <span style="font-size:18px;color:var(--sub)">· ${pct(c.pd)}</span></div>
+    <div class="pbar"><i style="width:${Math.min(100,c.pd)}%;background:#e0955a"></i><i style="width:${Math.min(100-Math.min(100,c.pd),c.pf)}%;background:#efcb94"></i><i style="width:${c.pl}%;background:#bcd59e"></i></div>
+    <div class="pleg">
+      <span><i class="d" style="background:#e0955a"></i>还债</span><span class="r">${money(c.debt)}</span><span class="p">${pct(c.pd)}</span>
+      <span><i class="d" style="background:#efcb94"></i>固定开销</span><span class="r">${money(c.fixed)}</span><span class="p">${pct(c.pf)}</span>
+      <span><b><i class="d" style="background:#bcd59e"></i>${over?'不够':'剩下可以用'}</b></span><span class="r"><b style="color:${over?'var(--red)':'inherit'}">${money(c.left)}</b></span><span class="p">${over?'':pct(c.pl)}</span>
+    </div>
+    ${over?`<div class="muted" style="color:var(--red);margin-top:8px">要付的比薪水多 ${money(-c.left)}，要想办法了</div>`:''}`
+    :`<div class="muted">下个月要付 <b style="color:var(--ink)">${money(c.total)}</b>（还债 ${money(c.debt)} + 固定开销 ${money(c.fixed)}）</div>`}
+    <div class="pgrp"><span>💳 还债</span><span>${money(c.debt)}</span></div>
+    ${ccRow}${debts.map(row).join('')}${!ccRow&&!debts.length?'<div class="muted" style="padding:10px 2px">还没有，例如 SPayLater、分期</div>':''}
+    <div class="pgrp"><span>🏠 固定开销</span><span>${money(c.fixed)}</span></div>
+    ${fixeds.map(row).join('')||'<div class="muted" style="padding:10px 2px">还没有，例如房租、电话费、保险</div>'}
+    <div class="addrow"><button class="btn" id="plAdd">＋ 加一项</button>${P.items.some(i=>i.left!=null&&i.left>0)?'<button class="btn ghost" id="plMonth">过了一个月</button>':''}</div>`;
+  const L=ccSorted(),rev=L.slice().reverse(),mx=Math.max(1,...L.map(ccBal));
+  const chart=L.slice(-8).map((m,i,a)=>`<div class="${i===a.length-1?'now':''}"><i style="height:${Math.max(3,ccBal(m)/mx*62)}px"></i>${+m.ym.slice(5)}月</div>`).join('');
+  $('ccBox').innerHTML=`<h3>信用卡记录<span class="sm">每个月的账单</span></h3>
+    ${l?`<div class="muted">最新余额（${ymZh(l.ym)}）</div><div class="big">${money(ccBal(l))}</div>
+    ${L.length>1?`<div class="muted" style="margin-top:10px">每个月剩下没还的</div><div class="ccchart">${chart}</div>`:''}`:'<div class="muted">还没有记录。可以按「贴上文字导入」把之前记的贴进来。</div>'}
+    ${rev.map(m=>`<button class="ccm" data-cc="${m.ym}"><div class="h"><b>${ymZh(m.ym)}</b><span class="bal">${money(ccBal(m))}</span></div>
+      <div class="g"><span>上期<b>${fmt(m.prev)}</b></span><span>消费<b>${fmt(m.spend)}</b></span><span>总额<b>${fmt(ccTot(m))}</b></span><span>已还<b>${fmt(m.paid)}</b></span></div></button>`).join('')}
+    <div class="addrow"><button class="btn" id="ccAdd">＋ 新增月份</button></div>
+    <div class="addrow"><button class="btn ghost" id="ccPaste">贴上文字导入</button>${L.length?'<button class="btn ghost" id="ccCopy">复制成文字</button>':''}</div>`;
+}
+let ccEdit=null,plEdit=null,plKind='debt';
+function nextYm(ym){const[y,m]=ym.split('-').map(Number);const d=new Date(y,m,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)}
+function ccOpen(ym){
+  moneyData();ccEdit=ym||null;const m=ym?S.cc.find(x=>x.ym===ym):null,l=ccLatest();
+  $('ccTitle').textContent=m?'修改 '+ymZh(m.ym):'新增月份';
+  $('ccYm').value=m?m.ym:(l?nextYm(l.ym):curYM());
+  $('ccPrev').value=m?m.prev:(l?ccBal(l):'');
+  $('ccSpend').value=m?m.spend:'';$('ccPaid').value=m?m.paid:'';
+  $('ccDel').classList.toggle('hide',!m);ccCalcDraw();show($('ccSheet'));
+}
+function ccCalcDraw(){const p=num($('ccPrev').value)||0,sp=num($('ccSpend').value)||0,pd=num($('ccPaid').value)||0;
+  $('ccCalc').innerHTML=`<span>总额 <b>${money(p+sp)}</b></span><span>余额 <b>${money(p+sp-pd)}</b></span>`}
+['ccPrev','ccSpend','ccPaid'].forEach(id=>$(id).addEventListener('input',ccCalcDraw));
+$('ccSave').onclick=()=>{
+  const ym=$('ccYm').value;if(!/^\d{4}-\d{2}$/.test(ym)){sfx('error');toast('请选月份');return}
+  const rec={ym,prev:num($('ccPrev').value)||0,spend:num($('ccSpend').value)||0,paid:num($('ccPaid').value)||0};
+  if(ym!==ccEdit&&S.cc.some(x=>x.ym===ym)){sfx('error');toast(ymZh(ym)+' 已经有了');return}
+  const old=ccEdit?S.cc.find(x=>x.ym===ccEdit):null,oldBal=old?ccBal(old):null;
+  if(old)Object.assign(old,rec);else S.cc.push(rec);
+  // keep the chain: next month's previous bill follows this month's balance
+  const L=ccSorted(),i=L.findIndex(x=>x.ym===ym),nx=L[i+1];
+  if(nx&&nx.ym===nextYm(ym)&&(oldBal==null||Math.abs(nx.prev-oldBal)<.005))nx.prev=ccBal(rec);
+  save();hide();sfx('coin');toast('已保存');render();
+};
+$('ccDel').onclick=async()=>{if(!await ask('删除 '+ymZh(ccEdit)+' 的信用卡记录？','删除'))return;S.cc=S.cc.filter(x=>x.ym!==ccEdit);save();hide();sfx('del');render()};
+function parseCC(txt){
+  const out=[],re=/([A-Za-z]{3,9})\s*(\d{4})([\s\S]*?)(?=[A-Za-z]{3,9}\s*\d{4}\b[^\d.]|$)/g;let m;
+  const val=(b,k)=>{const r=b.match(new RegExp(k+'[^0-9-]*(-?[\\d,]+(?:\\.\\d+)?)','i'));return r?num(r[1]):NaN};
+  while((m=re.exec(txt))){const mi=MON.findIndex(x=>m[1].toLowerCase().startsWith(x.toLowerCase()));if(mi<0)continue;
+    const b=m[3],prev=val(b,'previous'),spend=val(b,'spend'),paid=val(b,'paid');
+    if([prev,spend,paid].some(isNaN))continue;out.push({ym:m[2]+'-'+pad(mi+1),prev,spend,paid})}
+  return out;
+}
+$('ccBox').addEventListener('click',async e=>{
+  const c=e.target.closest('[data-cc]');if(c){ccOpen(c.dataset.cc);return}
+  if(e.target.closest('#ccAdd')){ccOpen();return}
+  if(e.target.closest('#ccCopy')){const t=ccSorted().map(m=>`*${ymEn(m.ym)}*\nPrevious Bill: ${S.cur} ${fmt(m.prev)}\nSpend: ${S.cur} ${fmt(m.spend)}\nTotal: ${S.cur} ${fmt(ccTot(m))}\nPaid: ${S.cur} ${fmt(m.paid)}\nBalance credit card ${S.cur} ${fmt(ccBal(m))}`).join('\n\n');
+    try{await navigator.clipboard.writeText(t);toast('已复制，可以贴到备忘录或 WhatsApp')}catch(_){toast('这里不能复制')}return}
+  if(e.target.closest('#ccPaste')){
+    const v=await ask('把信用卡记录贴在下面<br><span class="muted" style="font-size:13px">格式像：*Jul 2026* Previous Bill: RM 513.44 Spend: RM 614.35 Paid: RM 915.69</span>','导入','','');
+    if(!v||typeof v!=='string')return;const got=parseCC(v);
+    if(!got.length){sfx('error');toast('看不懂这段文字，请检查格式');return}
+    got.forEach(r=>{const o=S.cc.find(x=>x.ym===r.ym);if(o)Object.assign(o,r);else S.cc.push(r)});
+    save();sfx('coin');toast('导入了 '+got.length+' 个月');render();
+  }
+});
+function plOpen(id){
+  moneyData();
+  if(id==='cc'){const l=ccLatest();const p=S.plan.cc;
+    ask(`信用卡下个月要还多少？<br><span class="muted" style="font-size:13px">留空 = 用最新余额 ${money(l?Math.max(0,ccBal(l)):0)}；填 0 = 不算进去</span>`,'好',''
+      ,p.on?(p.amt==null?'':String(p.amt)):'0').then(v=>{if(v===false||v==null)return;v=String(v).trim();
+      if(v===''){p.on=true;p.amt=null}else{const n=num(v);if(isNaN(n)||n<0){toast('请输入金额');return}if(n===0){p.on=false;p.amt=null}else{p.on=true;p.amt=n}}
+      save();render()});return}
+  plEdit=id||null;const it=id?S.plan.items.find(x=>x.id===id):null;
+  plKind=it?it.kind:'debt';drawPlKind();
+  $('plTitle').textContent=it?'修改':'下个月的开销';
+  $('plName').value=it?it.name:'';$('plAmt').value=it?it.amt:'';$('plLeft').value=it&&it.left!=null?it.left:'';
+  $('plDel').classList.toggle('hide',!it);show($('plSheet'));if(!it)setTimeout(()=>$('plName').focus(),280);
+}
+function drawPlKind(){$('plKind').querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===plKind))}
+$('plKind').onclick=e=>{const b=e.target.closest('[data-k]');if(b){plKind=b.dataset.k;drawPlKind()}};
+$('plSave').onclick=()=>{
+  const name=$('plName').value.trim(),amt=num($('plAmt').value),lv=$('plLeft').value.trim(),left=lv===''?null:parseInt(lv,10);
+  if(!name){sfx('error');toast('请填名称');return}if(!(amt>0)){sfx('error');toast('请输入金额');return}
+  if(left!=null&&!(left>=0)){sfx('error');toast('期数要是数字');return}
+  const rec={name,amt,kind:plKind,left};
+  if(plEdit)Object.assign(S.plan.items.find(x=>x.id===plEdit),rec);else S.plan.items.push(Object.assign({id:'p'+Date.now()},rec));
+  save();hide();sfx('coin');render();
+};
+$('plDel').onclick=async()=>{if(!await ask('删除这一项？','删除'))return;S.plan.items=S.plan.items.filter(x=>x.id!==plEdit);save();hide();sfx('del');render()};
+$('planBox').addEventListener('click',async e=>{
+  const p=e.target.closest('[data-pl]');if(p){plOpen(p.dataset.pl);return}
+  if(e.target.closest('#plAdd')){plOpen();return}
+  if(e.target.closest('#salBtn')){const v=await ask('每个月拿到的薪水是多少？','好','',S.plan.salary?String(S.plan.salary):'');
+    if(v===false||v==null)return;const n=num(v);if(isNaN(n)||n<0){toast('请输入金额');return}S.plan.salary=n;save();render();return}
+  if(e.target.closest('#plMonth')){if(!await ask('过了一个月了吗？<br>有填期数的项目都会减一期。','减一期'))return;
+    S.plan.items.forEach(i=>{if(i.left!=null&&i.left>0)i.left--});save();sfx('coin');toast('已更新期数');render()}
 });
 
 /* ---------- settings ---------- */
@@ -1402,7 +1606,8 @@ const SFXMAP=[
   ['[data-ip],#ipNo,#icoModal,[data-ico],#sNewIco,[data-pickback],#saveBtn,#delBtn,[data-opt],[data-kidbtn],[data-pick],#pickModal,#mYes,#mNo,#roomBox,#soundBtn',null],
   ['#addBtn,[data-edit],#openSet,#editBudget,#addForDay,#exportBtn,#importBtn','open'],
   ['[data-close],#mask','close'],
-  ['[data-go],#homeCard,[data-ym],#backHist','nav'],
+  ['[data-go],#homeCard,#moneyCard,[data-ym],#backHist','nav'],
+  ['[data-cc],#ccAdd,[data-pl],#plAdd,#salBtn,[data-k],#ccSave,#plSave,#ccDel,#plDel,#ccPaste,#ccCopy,#plMonth','tap'],
   ['[data-shift]','flip'],
   ['[data-day]','day'],
   ['[data-rcat],[data-f],[data-c],[data-rm]','tick'],
