@@ -508,7 +508,7 @@ nav .add{background:linear-gradient(180deg,#f6bd8a,#e39a5f)!important;border:4px
   <button class="btn ghost" id="importBtn">导入备份文件</button>
   <input type="file" id="importFile" accept=".json,application/json" class="hide">
   <button class="btn danger" id="resetBtn" style="margin-top:18px">清空所有数据</button>
-  <div class="muted" style="text-align:center;margin-top:14px">小预算 · 版本 2026.12.05e</div>
+  <div class="muted" style="text-align:center;margin-top:14px">小预算 · 版本 2026.12.05f</div>
 </div>
 
 <div class="sheet" id="ccSheet">
@@ -665,11 +665,7 @@ function renderHome(st){
     cards.push(`<div class="stat hl"><div class="label">接下来每天平均可花</div><b>${money(st.perDay)}</b><div class="ic">${ico('wallet')}</div></div>`);
     cards.push(`<div class="stat"><div class="label">剩余天数</div><b>${st.daysLeft} 天</b><div class="muted">${st.todayD?'含今天':'整个月'}</div><div class="ic">${ico('cal')}</div></div>`);
   }
-  if(st.todayD){
-    cards.push(`<div class="stat"><div class="label">今天已花</div><b style="color:${st.spentToday>st.todayAllow?'var(--red)':'inherit'}">${money(st.spentToday)}</b><div class="muted">今日额度 ${money(st.todayAllow)}</div><div class="ic" style="width:44px">${ico('chicken')}</div></div>`);
-  }
   if(st.elapsed>0){
-    cards.push(`<div class="stat"><div class="label">平均每天花</div><b>${money(st.avg)}</b><div class="muted">共 ${st.elapsed} 天</div><div class="ic" style="width:66px">${ico('note')}</div></div>`);
     cards.push(`<div class="stat"><div class="label">没花钱的日子</div><b>${st.noSpend} 天</b><div class="muted">${st.streak>1?'已连续 '+st.streak+' 天 '+ico('fire','ci'):'有花钱 '+st.spendDays+' 天'}</div><div class="ic" style="width:50px">${ico('sprout')}</div></div>`);
     cards.push(`<div class="stat"><div class="label">记录笔数</div><b>${st.exps.length} 笔</b><div class="muted">${st.exps.length?'平均 '+money(st.spent/st.exps.length):'—'}</div><div class="ic" style="width:40px;bottom:14px;right:14px">${ico('receipt')}</div></div>`);
   }
