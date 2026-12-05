@@ -364,6 +364,12 @@ nav .add{background:linear-gradient(180deg,#f6bd8a,#e39a5f)!important;border:4px
 .ipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 .ipe button span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px}
 .ce{font-size:22px;line-height:1}
+.donut{position:relative;width:200px;height:200px;margin:4px auto 14px}.donut svg{width:100%;height:100%}
+.donut .dc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.donut .dc b{font-size:34px;line-height:1.1}.donut .dc small{font-size:12px;color:var(--sub)}
+.dleg button,.dleg .drow{display:grid;grid-template-columns:12px 1fr auto 52px;gap:10px;align-items:center;width:100%;text-align:left;padding:8px 2px;border-bottom:1.5px dashed #eadac6;font-size:14px}
+.dleg i{width:12px;height:12px;border-radius:4px}.dleg .n{display:flex;align-items:center;gap:6px}.dleg .n img,.dleg .n .ci{width:22px;height:22px}
+.dleg .v{font-weight:700;font-variant-numeric:tabular-nums}.dleg .p{color:var(--sub);text-align:right;font-variant-numeric:tabular-nums}
 /* money page */
 .mtop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:16px 0 12px}.mtop h3{margin:0;font-size:18px}
 .card h3 .sm{font-size:12px;font-weight:400;color:var(--sub);margin-left:6px}
@@ -413,11 +419,6 @@ nav .add{background:linear-gradient(180deg,#f6bd8a,#e39a5f)!important;border:4px
     <button class="homecard" id="moneyCard"></button>
     <div id="tipBox"></div>
     <div class="grid2" id="statGrid"></div>
-    <div class="card spend-card"><div class="peek" id="spendPeek"></div><h3><span id="flowerIc"></span>花在哪里</h3><div id="catBox"></div></div>
-    <div class="card">
-      <div class="row" style="margin-bottom:4px"><h3 style="margin:0">最近记录</h3><button class="link" data-go="list">全部 ›</button></div>
-      <div id="recentBox"></div>
-    </div>
   </section>
 
   <!-- CALENDAR -->
@@ -436,6 +437,7 @@ nav .add{background:linear-gradient(180deg,#f6bd8a,#e39a5f)!important;border:4px
 
   <!-- LIST -->
   <section id="v-list" class="hide">
+    <div class="card" id="donutBox"></div>
     <div class="chips" id="filterChips"></div>
     <div id="listBox"></div>
   </section>
@@ -508,7 +510,7 @@ nav .add{background:linear-gradient(180deg,#f6bd8a,#e39a5f)!important;border:4px
   <button class="btn ghost" id="importBtn">导入备份文件</button>
   <input type="file" id="importFile" accept=".json,application/json" class="hide">
   <button class="btn danger" id="resetBtn" style="margin-top:18px">清空所有数据</button>
-  <div class="muted" style="text-align:center;margin-top:14px">小预算 · 版本 2026.12.05f</div>
+  <div class="muted" style="text-align:center;margin-top:14px">小预算 · 版本 2026.12.05g</div>
 </div>
 
 <div class="sheet" id="ccSheet">
@@ -681,14 +683,6 @@ function renderHome(st){
   } else if(st.daysLeft===0 && st.elapsed>0) tip=`<div class="tip"><span class="ti">✓</span>这个月结束了，最后剩下 ${money(st.remaining)}。</div>`;
   $('tipBox').innerHTML=tip;
 
-  $('spendPeek').innerHTML=''; $('flowerIc').innerHTML=ico('shop','h3i');
-  const cats=Object.entries(st.byCat).sort((a,b)=>b[1]-a[1]);
-  $('catBox').innerHTML=cats.length?cats.map(([id,v],i)=>{const c=catOf(id),p=v/st.spent*100;
-    return `<div class="cat-row"><div class="row"><span>${catIc(c)} ${esc(c.name)}</span><span><b>${money(v)}</b> <span class="muted">${p.toFixed(0)}%</span></span></div><div class="bar"><i style="width:${p}%;background:${GREYS[Math.min(i,GREYS.length-1)]}"></i></div></div>`}).join('')
-    :'<div class="empty">还没有记录</div>';
-
-  const recent=st.exps.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,5);
-  $('recentBox').innerHTML=recent.length?recent.map(e=>itemHTML(e,true)).join(''):'<div class="empty">点下面的 ＋ 记第一笔</div>';
 }
 
 function renderCal(st){
@@ -721,7 +715,19 @@ function renderCal(st){
   } else $('dayBox').innerHTML='<div class="empty">点日历上的日期，看那天花了什么</div>';
 }
 
+const DPAL=['#e0955a','#efcb94','#c97b5a','#a9c58e','#9cc0d6','#d9a0b5','#b8a3d6','#e6b85c','#8fb8a8','#c9b49a'];
+function drawDonut(st){
+  const cats=Object.entries(st.byCat).sort((a,b)=>b[1]-a[1]),B=st.budget||0,base=Math.max(B,st.spent)||1,R=15.9155,C=100;
+  let off=0;const segs=cats.map(([id,v],i)=>{const len=v/base*C,seg=`<circle r="${R}" cx="21" cy="21" fill="none" stroke="${DPAL[i%DPAL.length]}" stroke-width="5.2" stroke-dasharray="${Math.max(0,len-.4)} ${C}" stroke-dashoffset="${-off}"/>`;off+=len;return seg}).join('');
+  const usedP=B?st.spent/B*100:0,over=B&&st.spent>B;
+  $('donutBox').innerHTML=`<h3 style="margin:0 0 10px">预算用在哪里</h3>
+   <div class="donut"><svg viewBox="0 0 42 42"><circle r="${R}" cx="21" cy="21" fill="none" stroke="#f1e4d3" stroke-width="5.2"/><g transform="rotate(-90 21 21)">${segs}</g></svg>
+    <div class="dc"><small>${B?(over?'超出预算':'已用预算'):'已花'}</small><b style="color:${over?'var(--red)':'inherit'}">${B?Math.round(usedP)+'%':money(st.spent)}</b><small>${money(st.spent)} / ${money(B)}</small></div></div>
+   ${cats.length?`<div class="dleg">${cats.map(([id,v],i)=>{const c=catOf(id);return `<button data-f="${id}"><i style="background:${DPAL[i%DPAL.length]}"></i><span class="n">${catIc(c)} ${esc(c.name)}</span><span class="v">${money(v)}</span><span class="p">${B?(v/B*100).toFixed(1):(v/st.spent*100).toFixed(1)}%</span></button>`}).join('')}
+     ${B&&!over?`<div class="drow"><i style="background:#f1e4d3"></i><span class="n">还没用</span><span class="v">${money(B-st.spent)}</span><span class="p">${(100-usedP).toFixed(1)}%</span></div>`:''}</div>`:''}`;
+}
 function renderList(st){
+  drawDonut(st);
   const used=[...new Set(st.exps.map(e=>e.cat))];
   if(filter!=='all'&&!used.includes(filter)) filter='all';
   $('filterChips').innerHTML=`<button class="chip ${filter==='all'?'on':''}" data-f="all">全部</button>`+
