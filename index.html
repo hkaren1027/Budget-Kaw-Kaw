@@ -508,7 +508,7 @@ nav .add{background:linear-gradient(180deg,#f6bd8a,#e39a5f)!important;border:4px
   <button class="btn ghost" id="importBtn">导入备份文件</button>
   <input type="file" id="importFile" accept=".json,application/json" class="hide">
   <button class="btn danger" id="resetBtn" style="margin-top:18px">清空所有数据</button>
-  <div class="muted" style="text-align:center;margin-top:14px">小预算 · 版本 2026.12.05d</div>
+  <div class="muted" style="text-align:center;margin-top:14px">小预算 · 版本 2026.12.05e</div>
 </div>
 
 <div class="sheet" id="ccSheet">
@@ -516,7 +516,7 @@ nav .add{background:linear-gradient(180deg,#f6bd8a,#e39a5f)!important;border:4px
   <h2><span id="ccTitle">信用卡月份</span><button class="muted" data-close>取消</button></h2>
   <div class="field"><label>月份</label><input id="ccYm" type="month"></div>
   <div class="field"><label>上期账单</label><input id="ccPrev" type="text" inputmode="decimal" placeholder="0.00"></div>
-  <div class="hint">自动带入上个月的余额，可以改</div>
+  <div class="hint" id="ccPrevHint"></div>
   <div class="field"><label>本月消费</label><input id="ccSpend" type="text" inputmode="decimal" placeholder="0.00"></div>
   <div class="prev" id="ccTotRow"></div>
   <div class="field"><label>已还</label><input id="ccPaid" type="text" inputmode="decimal" placeholder="0.00"></div>
@@ -1333,13 +1333,21 @@ function renderMoney(){
 }
 let ccEdit=null,plEdit=null,plKind='fixed';
 function nextYm(ym){const[y,m]=ym.split('-').map(Number);const d=new Date(y,m,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)}
+/* chain: every month's previous bill = the month before's balance (only the first month is typed in) */
+function ccChain(){const L=ccSorted();for(let i=1;i<L.length;i++)L[i].prev=ccBal(L[i-1])}
+function ccPrevFor(ym){const b=ccSorted().filter(x=>x.ym<ym&&x.ym!==ccEdit);return b.length?ccBal(b[b.length-1]):null}
+function ccPrevLock(){const ym=$('ccYm').value,pv=ccPrevFor(ym),inp=$('ccPrev');
+  if(pv!=null){inp.value=pv;inp.readOnly=true;inp.style.opacity=.6;$('ccPrevHint').textContent='自动 = 上个月的余额，改上个月就会跟着变'}
+  else{inp.readOnly=false;inp.style.opacity=1;$('ccPrevHint').textContent='最早的月份，上期账单自己填'}
+  ccCalcDraw()}
+$('ccYm').addEventListener('change',ccPrevLock);
 function ccOpen(ym){
   moneyData();ccEdit=ym||null;const m=ym?S.cc.find(x=>x.ym===ym):null,l=ccLatest();
   $('ccTitle').textContent=m?'修改 '+ymZh(m.ym):'新增月份';
   $('ccYm').value=m?m.ym:(l?nextYm(l.ym):curYM());
   $('ccPrev').value=m?m.prev:(l?ccBal(l):'');
   $('ccSpend').value=m?m.spend:'';$('ccPaid').value=m?m.paid:'';
-  $('ccDel').classList.toggle('hide',!m);ccCalcDraw();show($('ccSheet'));
+  $('ccDel').classList.toggle('hide',!m);ccPrevLock();show($('ccSheet'));
 }
 function ccCalcDraw(){const p=num($('ccPrev').value)||0,sp=num($('ccSpend').value)||0,pd=num($('ccPaid').value)||0;
   $('ccTotRow').innerHTML=`<span>总额</span><b>${money(p+sp)}</b>`;$('ccCalc').innerHTML=`<span>余额</span><b>${money(p+sp-pd)}</b>`}
@@ -1348,14 +1356,11 @@ $('ccSave').onclick=()=>{
   const ym=$('ccYm').value;if(!/^\d{4}-\d{2}$/.test(ym)){sfx('error');toast('请选月份');return}
   const rec={ym,prev:num($('ccPrev').value)||0,spend:num($('ccSpend').value)||0,paid:num($('ccPaid').value)||0};
   if(ym!==ccEdit&&S.cc.some(x=>x.ym===ym)){sfx('error');toast(ymZh(ym)+' 已经有了');return}
-  const old=ccEdit?S.cc.find(x=>x.ym===ccEdit):null,oldBal=old?ccBal(old):null;
+  const old=ccEdit?S.cc.find(x=>x.ym===ccEdit):null;
   if(old)Object.assign(old,rec);else S.cc.push(rec);
-  // keep the chain: next month's previous bill follows this month's balance
-  const L=ccSorted(),i=L.findIndex(x=>x.ym===ym),nx=L[i+1];
-  if(nx&&nx.ym===nextYm(ym)&&(oldBal==null||Math.abs(nx.prev-oldBal)<.005))nx.prev=ccBal(rec);
-  save();hide();sfx('coin');toast('已保存');render();
+  ccChain();save();hide();sfx('coin');toast('已保存');render();
 };
-$('ccDel').onclick=async()=>{if(!await ask('删除 '+ymZh(ccEdit)+' 的信用卡记录？','删除'))return;S.cc=S.cc.filter(x=>x.ym!==ccEdit);save();hide();sfx('del');render()};
+$('ccDel').onclick=async()=>{if(!await ask('删除 '+ymZh(ccEdit)+' 的信用卡记录？','删除'))return;S.cc=S.cc.filter(x=>x.ym!==ccEdit);ccChain();save();hide();sfx('del');render()};
 function parseCC(txt){
   const out=[],re=/([A-Za-z]{3,9})\s*(\d{4})([\s\S]*?)(?=[A-Za-z]{3,9}\s*\d{4}\b[^\d.]|$)/g;let m;
   const val=(b,k)=>{const r=b.match(new RegExp(k+'[^0-9-]*(-?[\\d,]+(?:\\.\\d+)?)','i'));return r?num(r[1]):NaN};
@@ -1373,7 +1378,7 @@ $('ccBox').addEventListener('click',async e=>{
     const v=await ask('把信用卡记录贴在下面<br><span class="muted" style="font-size:13px">格式像：*Jul 2026* Previous Bill: RM 513.44 Spend: RM 614.35 Paid: RM 915.69</span>','导入','','');
     if(!v||typeof v!=='string')return;const got=parseCC(v);
     if(!got.length){sfx('error');toast('看不懂这段文字，请检查格式');return}
-    got.forEach(r=>{const o=S.cc.find(x=>x.ym===r.ym);if(o)Object.assign(o,r);else S.cc.push(r)});
+    got.forEach(r=>{const o=S.cc.find(x=>x.ym===r.ym);if(o)Object.assign(o,r);else S.cc.push(r)});ccChain();
     save();sfx('coin');toast('导入了 '+got.length+' 个月');render();
   }
 });
