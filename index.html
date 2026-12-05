@@ -508,7 +508,7 @@ nav .add{background:linear-gradient(180deg,#f6bd8a,#e39a5f)!important;border:4px
   <button class="btn ghost" id="importBtn">导入备份文件</button>
   <input type="file" id="importFile" accept=".json,application/json" class="hide">
   <button class="btn danger" id="resetBtn" style="margin-top:18px">清空所有数据</button>
-  <div class="muted" style="text-align:center;margin-top:14px">小预算 · 版本 2026.12.05b</div>
+  <div class="muted" style="text-align:center;margin-top:14px">小预算 · 版本 2026.12.05c</div>
 </div>
 
 <div class="sheet" id="ccSheet">
@@ -1326,7 +1326,7 @@ function renderMoney(){
     ${l?`<div class="muted">最新余额（${ymZh(l.ym)}）</div><div class="big">${money(ccBal(l))}</div>
     ${L.length>1?`<div class="muted" style="margin-top:10px">每个月的余额</div><div class="ccchart">${chart}</div>`:''}`:'<div class="muted">还没有记录。可以按「贴上文字导入」把之前记的贴进来。</div>'}
     ${rev.map(m=>`<button class="ccm" data-cc="${m.ym}"><div class="h"><b>${ymZh(m.ym)}</b><span class="bal">${money(ccBal(m))}</span></div>
-      <div class="g"><span>上期<b>${fmt(m.prev)}</b></span><span>消费<b>${fmt(m.spend)}</b></span><span>总额<b>${fmt(ccTot(m))}</b></span><span>已还<b>${fmt(m.paid)}</b></span></div></button>`).join('')}
+      <div class="g"><span>上期<b>${fmt(m.prev)}</b></span><span>消费<b>${fmt(m.spend)}</b></span><span>已还<b>${fmt(m.paid)}</b></span><span>总额<b>${fmt(ccTot(m))}</b></span></div></button>`).join('')}
     <div class="addrow"><button class="btn" id="ccAdd">＋ 新增月份</button></div>
     <div class="addrow"><button class="btn ghost" id="ccPaste">贴上文字导入</button>${L.length?'<button class="btn ghost" id="ccCopy">复制成文字</button>':''}</div>`;
 }
