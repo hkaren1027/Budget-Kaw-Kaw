@@ -399,6 +399,11 @@ nav .add{background:linear-gradient(180deg,#f6bd8a,#e39a5f)!important;border:4px
 .kchips{display:flex;gap:8px;margin-bottom:10px}.kchips button{flex:1;padding:11px;border-radius:14px;background:#f6ecdf;font-weight:600}
 .kchips button.on{background:linear-gradient(180deg,#f3b47e,#e0955a);color:#fff}
 .prev{background:#f6ecdf;border-radius:14px;padding:10px 14px;margin-bottom:10px;font-size:14px;display:flex;justify-content:space-between}
+.carry{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:12px 0 2px;padding:12px 14px;border-radius:16px;background:#fdf1e3;border:1.5px dashed #e8b98c}
+.carry span{flex:1;min-width:0;font-weight:600}.carry small{display:block;font-weight:400;color:var(--sub);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.carry b{background:linear-gradient(180deg,#f3b47e,#e0955a);color:#fff;border-radius:12px;padding:8px 14px;font-size:14px}
+.qchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.qchips button{padding:9px 12px;border-radius:14px;background:#fff;box-shadow:0 2px 6px rgba(150,105,60,.15);font-size:14px}
+.qchips b{color:var(--sub);font-weight:600;margin-left:4px}
 .hint{font-size:12px;color:var(--sub);margin:-4px 4px 10px}
 </style>
 </head>
@@ -510,7 +515,7 @@ nav .add{background:linear-gradient(180deg,#f6bd8a,#e39a5f)!important;border:4px
   <button class="btn ghost" id="importBtn">导入备份文件</button>
   <input type="file" id="importFile" accept=".json,application/json" class="hide">
   <button class="btn danger" id="resetBtn" style="margin-top:18px">清空所有数据</button>
-  <div class="muted" style="text-align:center;margin-top:14px">小预算 · 版本 2026.12.06</div>
+  <div class="muted" style="text-align:center;margin-top:14px">小预算 · 版本 2026.12.06b</div>
 </div>
 
 <div class="sheet" id="ccSheet">
@@ -530,11 +535,12 @@ nav .add{background:linear-gradient(180deg,#f6bd8a,#e39a5f)!important;border:4px
 <div class="sheet" id="plSheet">
   <div class="grab"></div>
   <h2><span id="plTitle">下个月的开销</span><button class="muted" data-close>取消</button></h2>
+  <div id="plQuick"></div>
   <div class="kchips" id="plKind"><button data-k="fixed">🏠 固定开销</button><button data-k="spl">🛍️ SPayLater</button></div><div class="kchips" id="plKind2"><button data-k="cc">💳 信用卡</button><button data-k="friend">🤝 亲友周转</button></div>
   <div class="field"><label>名称</label><input id="plName" type="text" placeholder="例如：房租、电话费、手机分期" maxlength="20"></div>
   <div class="field"><label>金额</label><input id="plAmt" type="text" inputmode="decimal" placeholder="0.00"></div>
   <div class="field"><label>剩几期</label><input id="plLeft" type="text" inputmode="numeric" placeholder="不用填（每个月都有）"></div>
-  <div class="hint">分期付款可以填剩几期，每过一个月按「过了一个月」会自动减一期</div>
+  <div class="hint">分期付款可以填剩几期，带入下个月时会自动减一期</div>
   <button class="btn" id="plSave">保存</button>
   <button class="btn danger hide" id="plDel">删除</button>
 </div>
@@ -1287,42 +1293,57 @@ document.body.addEventListener('click',e=>{
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function moneyData(){
   if(!Array.isArray(S.cc))S.cc=[];
-  if(!S.plan)S.plan={salary:0,items:[],cc:{on:true,amt:null}};
-  if(!S.plan.cc)S.plan.cc={on:true,amt:null};
+  if(!S.plan)S.plan={months:{}};
+  if(!S.plan.months){const m={};if((S.plan.items&&S.plan.items.length)||S.plan.cc)m[nextYm(curYM())]={items:S.plan.items||[],cc:S.plan.cc||{on:true,amt:null}};S.plan={months:m}}
 }
+let planYM=null;
+function PM(ym){ym=ym||planYM||nextYm(curYM());const M=S.plan.months;if(!M[ym])M[ym]={items:[],cc:{on:true,amt:null}};const o=M[ym];o.items.forEach(i=>{if(i.kind==='debt')i.kind='spl'});return o}
+/* items that roll into the following month: fixed costs, and instalments that still have periods left */
+function carryFrom(ym){
+  const ks=Object.keys(S.plan.months).filter(k=>k<ym&&S.plan.months[k].items.length).sort();if(!ks.length)return {from:null,list:[]};
+  const from=ks[ks.length-1],cur=PM(ym).items;
+  const list=S.plan.months[from].items.filter(i=>i.left!=null?i.left>1:i.kind==='fixed')
+    .filter(i=>!cur.some(c=>c.name===i.name&&c.kind===i.kind)).map(i=>({name:i.name,amt:i.amt,kind:i.kind,left:i.left!=null?i.left-1:null}));
+  return {from,list};
+}
+function pastItems(ym){const seen={},cur=PM(ym).items;
+  Object.keys(S.plan.months).sort().forEach(k=>S.plan.months[k].items.forEach(i=>{seen[i.kind+'|'+i.name]=i}));
+  return Object.values(seen).filter(i=>!cur.some(c=>c.name===i.name&&c.kind===i.kind)&&(i.left==null||i.left>1))}
 const ccSorted=()=>S.cc.slice().sort((a,b)=>a.ym<b.ym?-1:1);
 const ccTot=m=>Math.round((m.prev+m.spend)*100)/100, ccBal=m=>Math.round((m.prev+m.spend-m.paid)*100)/100;
 const ymZh=ym=>ym.slice(0,4)+'年'+(+ym.slice(5))+'月';
 const ymEn=ym=>MON[+ym.slice(5)-1]+' '+ym.slice(0,4);
 function ccLatest(){const l=ccSorted();return l[l.length-1]||null}
-function ccPlanAmt(){const p=S.plan.cc;if(p.amt!=null)return p.amt;const l=ccLatest();return l?Math.max(0,ccBal(l)):0}
+function ccPlanAmt(ym){const p=PM(ym).cc;if(p.amt!=null)return p.amt;const l=ccLatest();return l?Math.max(0,ccBal(l)):0}
 const PK=[['fixed','🏠','固定开销','#efcb94','例如房租、电话费、保险'],['spl','🛍️','SPayLater','#e0955a','例如分期付款'],['cc','💳','信用卡','#c97b5a','例如另一张卡'],['friend','🤝','亲友周转','#a9c58e','跟家人朋友借的']];
-function planCalc(){
-  moneyData();const P=S.plan;P.items.forEach(i=>{if(i.kind==='debt')i.kind='spl'});
+function planCalc(ym){
+  moneyData();const P=PM(ym);
   const items=P.items.filter(i=>i.left==null||i.left>0),by={};
   PK.forEach(([k])=>by[k]=items.filter(i=>i.kind===k).reduce((a,i)=>a+i.amt,0));
-  const cc=P.cc.on&&ccLatest()?ccPlanAmt():0;by.cc+=cc;
+  const cc=P.cc.on&&ccLatest()?ccPlanAmt(ym):0;by.cc+=cc;
   const total=PK.reduce((a,[k])=>a+by[k],0);
   return {by,cc,total};
 }
 const pct=n=>(Math.round(n*10)/10)+'%';
 function drawMoneyCard(){
-  moneyData();const c=planCalc();
+  moneyData();const c=planCalc(nextYm(curYM()));
   $('moneyCard').innerHTML=`${ico('wallet','hci')}<span class="t"><b>下月账单 · 信用卡</b><span class="muted">${
     c.total?`下个月要付 ${money(c.total)}`:'记录信用卡和下个月要付的'}</span></span><span class="muted">›</span>`;
 }
 function renderMoney(){
-  moneyData();const P=S.plan,c=planCalc(),l=ccLatest();
+  moneyData();if(!planYM)planYM=nextYm(curYM());const P=PM(),c=planCalc(),l=ccLatest(),co=carryFrom(planYM),nm=planYM===nextYm(curYM());
   const row=i=>{const off=i.left!=null&&i.left<=0;return `<button class="pit${off?' offc':''}" data-pl="${i.id}"><div class="t"><div>${esc(i.name)}</div>${i.left!=null?`<div class="muted">${off?'已经付完':'还剩 '+i.left+' 期'}</div>`:''}</div><span class="a">${money(i.amt)}</span></button>`};
   const ccRow=l?`<button class="pit${P.cc.on?'':' offc'}" data-pl="cc"><div class="t"><div>信用卡余额</div><div class="muted">${P.cc.on?(P.cc.amt==null?'用最新余额（'+ymZh(l.ym)+'）':'自己填的金额'):'没有算进去'}</div></div><span class="a">${money(ccPlanAmt())}</span></button>`:'';
   const T=c.total||1;
-  $('planBox').innerHTML=`<h3>下个月要付<span class="sm">先看清楚，心里有数</span></h3>
-    <div class="big">${money(c.total)}</div>
+  $('planBox').innerHTML=`<div class="row" style="align-items:center"><h3 style="margin:0">${nm?'下个月':ymZh(planYM)}要付</h3>
+      <div class="mnav" style="margin:0;gap:10px"><button data-pm="-1">‹</button><span style="font-size:15px">${ymZh(planYM)}</span><button data-pm="1">›</button></div></div>
+    <div class="big" style="margin-top:8px">${money(c.total)}</div>
+    ${co.list.length?`<button class="carry" id="plCarry"><span>📋 一键带入${ymZh(co.from)}的 ${co.list.length} 项<small>${esc(co.list.map(i=>i.name).join('、'))} · ${money(co.list.reduce((a,i)=>a+i.amt,0))}</small></span><b>带入</b></button>`:''}
     ${c.total?`<div class="pbar">${PK.map(([k,,,col])=>`<i style="width:${c.by[k]/T*100}%;background:${col}"></i>`).join('')}</div>
     <div class="pleg">${PK.map(([k,e,n,col])=>`<span><i class="d" style="background:${col}"></i>${n}</span><span class="r">${money(c.by[k])}</span><span class="p">${pct(c.by[k]/T*100)}</span>`).join('')}</div>`:''}
     ${PK.map(([k,e,n,,ph])=>{const its=P.items.filter(i=>i.kind===k);const extra=k==='cc'?ccRow:'';
       return `<div class="pgrp"><span>${e} ${n}</span><span>${money(c.by[k])}</span></div>${extra}${its.map(row).join('')}${!extra&&!its.length?`<div class="muted" style="padding:8px 2px">还没有，${ph}</div>`:''}`}).join('')}
-    <div class="addrow"><button class="btn" id="plAdd">＋ 加一项</button>${P.items.some(i=>i.left!=null&&i.left>0)?'<button class="btn ghost" id="plMonth">过了一个月</button>':''}</div>`;
+    <div class="addrow"><button class="btn" id="plAdd">＋ 加一项</button></div>`;
   const L=ccSorted(),rev=L.slice().reverse(),mx=Math.max(1,...L.map(ccBal));
   const chart=L.slice(-8).map((m,i,a)=>`<div class="${i===a.length-1?'now':''}"><i style="height:${Math.max(3,ccBal(m)/mx*62)}px"></i>${+m.ym.slice(5)}月</div>`).join('');
   $('ccBox').innerHTML=`<h3>信用卡记录<span class="sm">每个月的账单</span></h3>
@@ -1386,16 +1407,21 @@ $('ccBox').addEventListener('click',async e=>{
 });
 function plOpen(id){
   moneyData();
-  if(id==='cc'){const l=ccLatest();const p=S.plan.cc;
+  if(id==='cc'){const l=ccLatest();const p=PM().cc;
     ask(`信用卡下个月要付多少？<br><span class="muted" style="font-size:13px">留空 = 用最新余额 ${money(l?Math.max(0,ccBal(l)):0)}；填 0 = 不算进去</span>`,'好',''
       ,p.on?(p.amt==null?'':String(p.amt)):'0').then(v=>{if(v===false||v==null)return;v=String(v).trim();
       if(v===''){p.on=true;p.amt=null}else{const n=num(v);if(isNaN(n)||n<0){toast('请输入金额');return}if(n===0){p.on=false;p.amt=null}else{p.on=true;p.amt=n}}
       save();render()});return}
-  plEdit=id||null;const it=id?S.plan.items.find(x=>x.id===id):null;
+  plEdit=id||null;const it=id?PM().items.find(x=>x.id===id):null;
   plKind=it?(it.kind==='debt'?'spl':it.kind):'fixed';drawPlKind();
   $('plTitle').textContent=it?'修改':'下个月的开销';
   $('plName').value=it?it.name:'';$('plAmt').value=it?it.amt:'';$('plLeft').value=it&&it.left!=null?it.left:'';
-  $('plDel').classList.toggle('hide',!it);show($('plSheet'));if(!it)setTimeout(()=>$('plName').focus(),280);
+  $('plDel').classList.toggle('hide',!it);
+  const past=it?[]:pastItems(planYM);
+  $('plQuick').innerHTML=past.length?`<div class="hint" style="margin:0 4px 8px">之前加过的，按一下直接加进 ${ymZh(planYM)}</div><div class="qchips">${past.map((i,n)=>`<button data-q="${n}">${esc(i.name)} <b>${money(i.amt)}</b></button>`).join('')}</div>`:'';
+  $('plQuick').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const i=past[+b.dataset.q];
+    PM().items.push({id:'p'+Date.now(),name:i.name,amt:i.amt,kind:i.kind,left:i.left!=null?i.left-1:null});save();hide();sfx('coin');toast('已加入 '+i.name);render()};
+  show($('plSheet'));
 }
 function drawPlKind(){document.querySelectorAll('#plKind [data-k],#plKind2 [data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===plKind))}
 $('plKind').onclick=$('plKind2').onclick=e=>{const b=e.target.closest('[data-k]');if(b){plKind=b.dataset.k;drawPlKind()}};
@@ -1404,17 +1430,15 @@ $('plSave').onclick=()=>{
   if(!name){sfx('error');toast('请填名称');return}if(!(amt>0)){sfx('error');toast('请输入金额');return}
   if(left!=null&&!(left>=0)){sfx('error');toast('期数要是数字');return}
   const rec={name,amt,kind:plKind,left};
-  if(plEdit)Object.assign(S.plan.items.find(x=>x.id===plEdit),rec);else S.plan.items.push(Object.assign({id:'p'+Date.now()},rec));
+  if(plEdit)Object.assign(PM().items.find(x=>x.id===plEdit),rec);else PM().items.push(Object.assign({id:'p'+Date.now()},rec));
   save();hide();sfx('coin');render();
 };
-$('plDel').onclick=async()=>{if(!await ask('删除这一项？','删除'))return;S.plan.items=S.plan.items.filter(x=>x.id!==plEdit);save();hide();sfx('del');render()};
+$('plDel').onclick=async()=>{if(!await ask('删除这一项？','删除'))return;PM().items=PM().items.filter(x=>x.id!==plEdit);save();hide();sfx('del');render()};
 $('planBox').addEventListener('click',async e=>{
   const p=e.target.closest('[data-pl]');if(p){plOpen(p.dataset.pl);return}
   if(e.target.closest('#plAdd')){plOpen();return}
-  if(e.target.closest('#salBtn')){const v=await ask('每个月拿到的薪水是多少？','好','',S.plan.salary?String(S.plan.salary):'');
-    if(v===false||v==null)return;const n=num(v);if(isNaN(n)||n<0){toast('请输入金额');return}S.plan.salary=n;save();render();return}
-  if(e.target.closest('#plMonth')){if(!await ask('过了一个月了吗？<br>有填期数的项目都会减一期。','减一期'))return;
-    S.plan.items.forEach(i=>{if(i.left!=null&&i.left>0)i.left--});save();sfx('coin');toast('已更新期数');render()}
+  const pm=e.target.closest('[data-pm]');if(pm){const[y,m]=planYM.split('-').map(Number);const d=new Date(y,m-1+(+pm.dataset.pm),1);planYM=d.getFullYear()+'-'+pad(d.getMonth()+1);render();return}
+  if(e.target.closest('#plCarry')){const co=carryFrom(planYM);co.list.forEach((i,n)=>PM().items.push(Object.assign({id:'p'+Date.now()+n},i)));save();sfx('coin');toast('已带入 '+co.list.length+' 项');render()}
 });
 
 /* ---------- settings ---------- */
@@ -1602,7 +1626,7 @@ const SFXMAP=[
   ['#addBtn,[data-edit],#openSet,#editBudget,#addForDay,#exportBtn,#importBtn','open'],
   ['[data-close],#mask','close'],
   ['[data-go],#homeCard,#moneyCard,[data-ym],#backHist','nav'],
-  ['[data-cc],#ccAdd,[data-pl],#plAdd,#salBtn,[data-k],#ccSave,#plSave,#ccDel,#plDel,#ccPaste,#ccCopy,#plMonth','tap'],
+  ['[data-cc],#ccAdd,[data-pl],#plAdd,#salBtn,[data-k],#ccSave,#plSave,#ccDel,#plDel,#ccPaste,#ccCopy,#plCarry,[data-pm],[data-q]','tap'],
   ['[data-shift]','flip'],
   ['[data-day]','day'],
   ['[data-rcat],[data-f],[data-c],[data-rm]','tick'],
