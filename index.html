@@ -748,9 +748,11 @@ html[data-skin="cozy"] .ccchips button{border:1.3px solid #CFC4B4}
 #planBox .pit{padding:8px 2px;min-height:0}
 #planBox .pit .muted{font-size:calc(12px*var(--fz,1))}
 #planBox .pbar{margin:10px 0 2px}
-.pitw{display:flex;align-items:center;border-bottom:1px solid var(--line)}
-.pitw .pit{border-bottom:0!important;flex:1;min-width:0}
-.pdel{flex:none;width:34px;height:34px;margin-left:4px;border-radius:50%;color:var(--sub);font-size:calc(13px*var(--fz,1));display:flex;align-items:center;justify-content:center;background:var(--soft)}
+.pitw{position:relative;overflow:hidden;border-bottom:1px solid var(--line);touch-action:pan-y}
+.pitw .pit{position:relative;z-index:1;border-bottom:0!important;width:100%;background:var(--card);transition:transform .2s ease}
+.pitw.drag .pit{transition:none}
+.pdel{position:absolute;right:0;top:0;bottom:0;width:76px;background:var(--red);color:#fff;font-weight:600;font-size:calc(14px*var(--fz,1));display:flex;align-items:center;justify-content:center}
+.swhint{font-size:calc(11px*var(--fz,1));color:var(--sub);text-align:right;margin:6px 2px 0}
 html[data-skin="cozy"] .pitw{border-bottom:1.3px dashed #D9CEBE}
 .toast .undo{color:#FFD08A;margin-left:10px;text-decoration:underline;text-underline-offset:3px}
 </style>
@@ -877,7 +879,7 @@ html[data-skin="cozy"] .pitw{border-bottom:1.3px dashed #D9CEBE}
       <button class="sr" data-sp="backup"><span>备份与还原</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
     </div>
     <div class="sg"><button class="sr danger" id="resetBtn"><span>清空所有数据</span></button></div>
-    <div class="sfoot">小预算 · 版本 2026.12.07l</div>
+    <div class="sfoot">小预算 · 版本 2026.12.07m</div>
   </div>
 
   <div class="sp hide" data-p="look">
@@ -1767,7 +1769,7 @@ function drawMoneyCard(){
 let ccShow=new Set();
 function renderMoney(){
   moneyData();if(!planYM)planYM=nextYm(curYM());const P=PM(),c=planCalc(),l=ccLatest(),co=carryFrom(planYM),nm=planYM===nextYm(curYM());
-  const row=i=>{const off=i.left!=null&&i.left<=0;return `<div class="pitw"><button class="pit${off?' offc':''}" data-pl="${i.id}"><div class="t"><div>${esc(i.name)}</div>${i.left!=null?`<div class="muted">${off?'已经付完':'还剩 '+i.left+' 期'}</div>`:''}</div><span class="a">${money(i.amt)}</span></button><button class="pdel" data-pdel="${i.id}" aria-label="删除">✕</button></div>`};
+  const row=i=>{const off=i.left!=null&&i.left<=0;return `<div class="pitw"><button class="pit${off?' offc':''}" data-pl="${i.id}"><div class="t"><div>${esc(i.name)}</div>${i.left!=null?`<div class="muted">${off?'已经付完':'还剩 '+i.left+' 期'}</div>`:''}</div><span class="a">${money(i.amt)}</span></button><button class="pdel" data-pdel="${i.id}">删除</button></div>`};
   const ccRow=l?`<button class="pit${P.cc.on?'':' offc'}" data-pl="cc"><div class="t"><div>信用卡余额</div><div class="muted">${P.cc.on?(P.cc.amt==null?'用最新余额（'+ymZh(l.ym)+'）':'自己填的金额'):'没有算进去'}</div></div><span class="a">${money(ccPlanAmt())}</span></button>`:'';
   const T=c.total||1;
   $('planBox').innerHTML=`<div class="row" style="align-items:center"><h3 style="margin:0">${nm?'下个月':ymZh(planYM)}要付</h3>
@@ -1777,6 +1779,7 @@ function renderMoney(){
     ${PK.map(([k,e,n,col])=>{const its=P.items.filter(i=>i.kind===k);const extra=k==='cc'?ccRow:'';if(!extra&&!its.length)return '';
       return `<div class="pgrp2"><span><i class="d" style="background:${col}"></i>${n}</span><span>${money(c.by[k])}<em>${pct(c.by[k]/T*100)}</em></span></div>${extra}${its.map(row).join('')}`}).join('')}
     ${!c.total&&!P.items.length?'<div class="muted" style="padding:10px 2px">还没有项目。可以加固定开销、SPayLater、信用卡、亲友周转。</div>':''}
+    ${P.items.length?'<div class="swhint">← 向左滑可以删除</div>':''}
     <div class="addrow"><button class="btn" id="plAdd">＋ 加一项</button></div>`;
   const L=ccSorted(),rev=L.slice().reverse(),mx=Math.max(1,...L.map(ccBal));
   const chart=L.slice(-8).map((m,i,a)=>`<div class="${i===a.length-1?'now':''}"><i style="height:${Math.max(3,ccBal(m)/mx*62)}px"></i>${+m.ym.slice(5)}月</div>`).join('');
@@ -1870,11 +1873,23 @@ $('plSave').onclick=()=>{
   save();hide();sfx('coin');render();
 };
 $('plDel').onclick=async()=>{if(!await ask('删除这一项？','删除'))return;PM().items=PM().items.filter(x=>x.id!==plEdit);save();hide();sfx('del');render()};
+/* swipe left to reveal delete */
+let swEl=null,swX=0,swY=0,swDx=0,swOpen=null,swMoved=false;
+function swClose(){if(swOpen){swOpen.querySelector('.pit').style.transform='';swOpen=null}}
+$('planBox').addEventListener('touchstart',e=>{const w=e.target.closest('.pitw');if(swOpen&&swOpen!==w)swClose();if(!w||e.target.closest('.pdel'))return;swEl=w;swX=e.touches[0].clientX;swY=e.touches[0].clientY;swDx=0;swMoved=false},{passive:true});
+$('planBox').addEventListener('touchmove',e=>{if(!swEl)return;const dx=e.touches[0].clientX-swX,dy=e.touches[0].clientY-swY;
+  if(!swMoved&&Math.abs(dy)>Math.abs(dx)){swEl=null;return}if(Math.abs(dx)>6)swMoved=true;
+  const base=swOpen===swEl?-76:0;swDx=Math.max(-90,Math.min(0,base+dx));swEl.classList.add('drag');swEl.querySelector('.pit').style.transform=`translateX(${swDx}px)`},{passive:true});
+$('planBox').addEventListener('touchend',()=>{if(!swEl)return;const w=swEl;swEl=null;w.classList.remove('drag');
+  if(!swMoved)return;if(swDx<-38){w.querySelector('.pit').style.transform='translateX(-76px)';swOpen=w;sfx('tick')}else{w.querySelector('.pit').style.transform='';if(swOpen===w)swOpen=null}
+  w.dataset.swiped='1';setTimeout(()=>delete w.dataset.swiped,350)});
+$('planBox').addEventListener('click',e=>{const w=e.target.closest('.pitw');if(w&&w.dataset.swiped){e.stopImmediatePropagation();e.preventDefault();return}
+  if(swOpen&&!e.target.closest('.pdel')){const was=swOpen;swClose();if(w===was){e.stopImmediatePropagation();e.preventDefault()}}},true);
 $('planBox').addEventListener('click',async e=>{
   const p=e.target.closest('[data-pl]');if(p){plOpen(p.dataset.pl);return}
   if(e.target.closest('#plAdd')){plOpen();return}
   const pm=e.target.closest('[data-pm]');if(pm){const[y,m]=planYM.split('-').map(Number);const d=new Date(y,m-1+(+pm.dataset.pm),1);planYM=d.getFullYear()+'-'+pad(d.getMonth()+1);render();return}
-  const pd=e.target.closest('[data-pdel]');if(pd){const P=PM(),ix=P.items.findIndex(x=>x.id===pd.dataset.pdel);if(ix<0)return;const it=P.items.splice(ix,1)[0],ym=planYM;
+  const pd=e.target.closest('[data-pdel]');if(pd){swOpen=null;const P=PM(),ix=P.items.findIndex(x=>x.id===pd.dataset.pdel);if(ix<0)return;const it=P.items.splice(ix,1)[0],ym=planYM;
     save();sfx('del');render();toastUndo('已删除「'+it.name+'」',()=>{PM(ym).items.splice(ix,0,it);save();render()});return}
   if(e.target.closest('#plCarry')){const co=carryFrom(planYM);co.list.forEach((i,n)=>PM().items.push(Object.assign({id:'p'+Date.now()+n},i)));save();sfx('coin');toast('已带入 '+co.list.length+' 项');render()}
 });
