@@ -406,7 +406,7 @@ nav .add{background:linear-gradient(180deg,#f6bd8a,#e39a5f)!important;border:4px
 .qchips b{color:var(--sub);font-weight:600;margin-left:4px}
 .hint{font-size:12px;color:var(--sub);margin:-4px 4px 10px}
 /* ===== Standard banking theme (overrides everything above) ===== */
-:root{--bg:#F3F5F9;--card:#fff;--ink:#1A2233;--sub:#6B7385;--soft:#EEF2F8;--red:#D9363E;--green:#12805C;--brand:#0B4EA2;--brand2:#073A7A;--line:#E8ECF2;--r:16px}
+:root{--tint0:#F5F8FD;--tint:#EEF4FC;--tint2:#D6E4F7;--tint3:#9DB9E0;--shadow:rgba(11,78,162,.3);--bg:#F3F5F9;--card:#fff;--ink:#1A2233;--sub:#6B7385;--soft:#EEF2F8;--red:#D9363E;--green:#12805C;--brand:#0B4EA2;--brand2:#073A7A;--line:#E8ECF2;--r:16px}
 html,body{background:var(--bg)!important;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang SC",Roboto,Arial,sans-serif;letter-spacing:0}
 .card,.stat,.mrow,.homecard,.tip{border:1px solid var(--line)!important;background:#fff!important;box-shadow:0 1px 2px rgba(16,24,40,.04)!important;border-radius:var(--r)!important}
 .card{padding:16px}
@@ -418,7 +418,7 @@ h3{font-size:16px;font-weight:700;color:var(--ink)}
 .dots{background:#fff!important;border:1px solid var(--line)!important;box-shadow:none!important;color:var(--ink);height:34px;border-radius:10px}
 .month{color:var(--ink);font-weight:700}
 /* balance card */
-#mainCard{background:linear-gradient(135deg,#0B4EA2 0%,#073A7A 100%)!important;border:none!important;color:#fff;box-shadow:0 8px 20px rgba(11,78,162,.25)!important;margin-top:6px}
+#mainCard{background:linear-gradient(135deg,var(--brand) 0%,var(--brand2) 100%)!important;border:none!important;color:#fff;box-shadow:0 8px 20px var(--shadow)!important;margin-top:6px}
 #mainCard .mnav,#mainCard .mnav button,#mainCard .big,#mainCard b{color:#fff!important}
 #mainCard .label,#mainCard .muted,#mainCard .row,#mainCard .big small{color:rgba(255,255,255,.78)!important}
 #mainCard .bar{background:rgba(255,255,255,.22)!important;box-shadow:none!important;height:8px;border-radius:6px}
@@ -442,12 +442,12 @@ h3{font-size:16px;font-weight:700;color:var(--ink)}
 .nib .sv.ci{width:40px;height:40px;padding:9px}
 .catpick button{background:#fff!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:12px;color:var(--ink)}
 .catpick button b .sv.ci{width:40px;height:40px;padding:9px}
-.catpick button.on{background:#EEF4FC!important;border:1.5px solid var(--brand)!important;box-shadow:none!important;color:var(--brand)}
+.catpick button.on{background:var(--tint)!important;border:1.5px solid var(--brand)!important;box-shadow:none!important;color:var(--brand)}
 .ipg button{background:#fff!important;border:1px solid var(--line);box-shadow:none!important;border-radius:12px}
 .ipg button .sv.ipi{position:absolute;left:14%;top:14%;width:72%;height:72%;padding:18%}
 .stat{min-height:108px!important}
 .stat .label{padding-right:42px}
-.stat.hl{background:#EEF4FC!important;border-color:#D6E4F7!important}
+.stat.hl{background:var(--tint)!important;border-color:var(--tint2)!important}
 .stat.hl .label{color:var(--brand)}
 .stat b{font-weight:700;font-size:22px;color:var(--ink)}
 .stat .ic{position:absolute;right:12px!important;top:12px!important;bottom:auto!important;width:36px!important;filter:none!important}
@@ -467,7 +467,7 @@ h3{font-size:16px;font-weight:700;color:var(--ink)}
 .day-head{color:var(--sub);font-weight:600}
 /* calendar */
 .cell{background:#fff!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:10px;color:var(--ink);font-weight:600}
-.cell.spent{background:#EEF4FC!important;border-color:#D6E4F7!important;color:var(--brand)}
+.cell.spent{background:var(--tint)!important;border-color:var(--tint2)!important;color:var(--brand)}
 .cell.over{background:#FDEDEE!important;border-color:#F6CDD0!important;color:var(--red)!important}
 .cell.future{background:transparent!important;border-color:transparent!important;color:#B8BFCC}
 .cell.today{box-shadow:0 0 0 2px var(--brand)!important}
@@ -475,7 +475,7 @@ h3{font-size:16px;font-weight:700;color:var(--ink)}
 .legend i{box-shadow:none!important;border:1px solid var(--line)!important}
 /* history */
 .tag{background:#E7F5EE!important;color:var(--green)!important;border-radius:6px;font-weight:600}
-.tag.bad{background:#FDEDEE!important;color:var(--red)!important}.tag.now{background:#EEF4FC!important;color:var(--brand)!important}
+.tag.bad{background:#FDEDEE!important;color:var(--red)!important}.tag.now{background:var(--tint)!important;color:var(--brand)!important}
 .backlink{color:var(--brand);font-weight:600}
 /* nav */
 nav{background:#fff!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:0 -2px 10px rgba(16,24,40,.05)!important}
@@ -484,7 +484,7 @@ nav button svg{width:24px;height:24px;stroke:#8A93A6}
 nav button.on{color:var(--brand);font-weight:600}
 nav button.on svg{stroke:var(--brand)}
 nav button.on span{border-bottom:none}
-nav .add{background:var(--brand)!important;border:4px solid #fff!important;box-shadow:0 6px 14px rgba(11,78,162,.35)!important;color:#fff}
+nav .add{background:var(--brand)!important;border:4px solid #fff!important;box-shadow:0 6px 14px var(--shadow)!important;color:#fff}
 /* sheets, forms, buttons */
 .sheet{background:#fff!important;border:none!important;box-shadow:0 -8px 24px rgba(16,24,40,.12)!important;border-radius:18px 18px 0 0}
 .grab{background:#D5DAE3}
@@ -500,7 +500,7 @@ nav .add{background:var(--brand)!important;border:4px solid #fff!important;box-s
 #mInput{background:#fff!important;border:1px solid #D9DEE7!important;border-radius:10px}
 .toast{background:#1A2233}
 .dh{color:#B8BFCC}
-#sCats .item.dragging{background:#F5F8FD;box-shadow:0 6px 16px rgba(16,24,40,.12)}
+#sCats .item.dragging{background:var(--tint0);box-shadow:0 6px 16px rgba(16,24,40,.12)}
 .ips{color:var(--sub)}
 /* donut / money page */
 .dleg button,.dleg .drow{border-bottom:1px solid var(--line)!important}
@@ -511,15 +511,26 @@ nav .add{background:var(--brand)!important;border:4px solid #fff!important;box-s
 .pit,.ccm{border-bottom:1px solid var(--line)!important}
 .pit .a{font-weight:600}
 .ccm .bal{font-weight:700;color:var(--ink)}
-.ccchart i{background:#9DB9E0!important;border-radius:4px 4px 2px 2px!important}
+.ccchart i{background:var(--tint3)!important;border-radius:4px 4px 2px 2px!important}
 .ccchart div.now i{background:var(--brand)!important}
-.carry{background:#F5F8FD!important;border:1px dashed #A9C3E8!important;border-radius:12px!important}
+.carry{background:var(--tint0)!important;border:1px dashed var(--tint3)!important;border-radius:12px!important}
 .carry b{background:var(--brand)!important;border-radius:8px!important}
 .qchips button{background:#fff!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:18px!important}
 .kchips button{background:#fff!important;border:1px solid var(--line)!important;border-radius:10px!important;color:var(--ink)}
-.kchips button.on{background:#EEF4FC!important;border:1.5px solid var(--brand)!important;color:var(--brand)!important}
-.prev{background:#F5F8FD!important;border-radius:10px!important}
+.kchips button.on{background:var(--tint)!important;border:1.5px solid var(--brand)!important;color:var(--brand)!important}
+.prev{background:var(--tint0)!important;border-radius:10px!important}
 .mnav button{color:inherit}
+html[data-theme="green"]{--brand:#0F7A55;--brand2:#095C40;--tint0:#F3F9F6;--tint:#E8F5EF;--tint2:#CBE7DA;--tint3:#93CBB1;--shadow:rgba(15,122,85,.3)}
+html[data-theme="red"]{--brand:#A8243B;--brand2:#7E1A2C;--tint0:#FCF5F6;--tint:#FAECEE;--tint2:#F1CDD3;--tint3:#DD9AA6;--shadow:rgba(168,36,59,.3)}
+html[data-theme="purple"]{--brand:#5B3DB5;--brand2:#432C8C;--tint0:#F7F5FC;--tint:#F0ECFA;--tint2:#DCD3F3;--tint3:#B2A2E3;--shadow:rgba(91,61,181,.3)}
+html[data-theme="orange"]{--brand:#D2620F;--brand2:#A84B07;--tint0:#FDF7F2;--tint:#FCEFE4;--tint2:#F5D6BD;--tint3:#EBB085;--shadow:rgba(210,98,15,.3)}
+html[data-theme="teal"]{--brand:#0E7C86;--brand2:#095E66;--tint0:#F2F9FA;--tint:#E6F4F5;--tint2:#C5E4E7;--tint3:#8DCAD0;--shadow:rgba(14,124,134,.3)}
+html[data-theme="black"]{--brand:#2B3340;--brand2:#151A22;--tint0:#F6F7F9;--tint:#EEF0F3;--tint2:#D9DDE3;--tint3:#A9B0BC;--shadow:rgba(20,26,34,.3)}
+html[data-theme="pink"]{--brand:#C2477A;--brand2:#99325E;--tint0:#FDF5F8;--tint:#FBECF2;--tint2:#F3CFDE;--tint3:#E4A0BE;--shadow:rgba(194,71,122,.3)}
+.thg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:6px}
+.thg button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--sub);padding:8px 0;border-radius:12px;border:1px solid var(--line);background:#fff}
+.thg button i{width:34px;height:34px;border-radius:50%;display:block;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
+.thg button.on{border:1.5px solid var(--brand);color:var(--ink);font-weight:600;background:var(--tint)}
 </style>
 </head>
 <body>
@@ -547,7 +558,7 @@ nav .add{background:var(--brand)!important;border:4px solid #fff!important;box-s
       <div class="cal" id="calGrid"></div>
       <div class="legend">
         <span><i style="background:#fff"></i>没花钱 ✓</span>
-        <span><i style="background:#EEF4FC;border-color:#D6E4F7!important"></i>有花钱</span>
+        <span><i style="background:var(--tint);border-color:var(--tint2)!important"></i>有花钱</span>
         <span><i style="background:#FDEDEE;border-color:#F6CDD0!important"></i>花太多</span>
       </div>
     </div>
@@ -617,6 +628,8 @@ nav .add{background:var(--brand)!important;border:4px solid #fff!important;box-s
   <div class="field"><label id="sMonthLbl">本月</label><input id="sBudget" type="text" inputmode="decimal"></div>
   <div class="field"><label>默认</label><input id="sDefault" type="text" inputmode="decimal" placeholder="新月份自动用这个"></div>
   <div class="field"><label>货币</label><input id="sCur" type="text" maxlength="4"></div>
+  <div class="sec">主题颜色</div>
+  <div class="thg" id="sTheme"></div>
   <div class="sec">分类 <span style="font-size:12px;opacity:.8">· 按住 ≡ 拖动排序，点图标可以更换</span></div>
   <div class="catlist" id="sCats"></div>
   <div class="field" style="margin-top:8px"><button id="sNewIco" class="nib" aria-label="选择图标"></button><input id="sNewCat" type="text" placeholder="新分类名称" maxlength="8"><button class="link" id="sAddCat">添加</button></div>
@@ -630,7 +643,7 @@ nav .add{background:var(--brand)!important;border:4px solid #fff!important;box-s
   <button class="btn ghost" id="importBtn">导入备份文件</button>
   <input type="file" id="importFile" accept=".json,application/json" class="hide">
   <button class="btn danger" id="resetBtn" style="margin-top:18px">清空所有数据</button>
-  <div class="muted" style="text-align:center;margin-top:14px">小预算 · 版本 2026.12.07</div>
+  <div class="muted" style="text-align:center;margin-top:14px">小预算 · 版本 2026.12.07b</div>
 </div>
 
 <div class="sheet" id="ccSheet">
@@ -1327,7 +1340,7 @@ function renderHomeCard(){
   $('homeCard').innerHTML=`<img src="${IMG[sp.key]}" alt="" style="height:58px"><span class="t"><b>${esc(k.name)} · ${STAGES[st].n}</b><span class="muted">${k.out?k.out.e+' '+k.out.n.replace(/（.*）/,'')+'中':({hungry:'肚子饿了，去看看他吧',sad:'今天花多了，他有点难过',star:'今天还没花钱，他超开心',happy:'在家等你'})[kidMood()]}</span></span><span class="pts">${ico('star','sti')}${E.left}</span>`;
 }
 
-function render(){
+function render(){if(typeof applyTheme==="function")applyTheme();
   $('mTitle').textContent=ymLabel(viewYM);
   const st=stats(viewYM);
   ['home','cal','list','hist','room','money'].forEach(t=>$('v-'+t).classList.toggle('hide',t!==tab));
@@ -1585,7 +1598,13 @@ function drawSetCats(){
   $('sCats').innerHTML=S.cats.map(c=>`<div class="item" data-cid="${c.id}"><span class="dh" aria-label="拖动排序">≡</span><button class="emo icb" data-ico="${c.id}">${catIc(c)}</button><div class="t">${esc(c.name)}</div>${S.cats.length>1?`<button class="x" data-rm="${c.id}">删除</button>`:''}</div>`).join('');
   $('sNewIco').innerHTML=icHTML(newIc)||'🙂';
 }
+const THEMES=[['blue','深海蓝','#0B4EA2','#F3F5F9'],['green','森林绿','#0F7A55','#F3F6F4'],['teal','湖水青','#0E7C86','#F2F6F7'],['purple','暗夜紫','#5B3DB5','#F5F4F9'],['red','酒红','#A8243B','#F7F4F5'],['pink','莓果粉','#C2477A','#F8F4F6'],['orange','落日橙','#D2620F','#F8F5F2'],['black','石墨黑','#2B3340','#F4F5F7']];
+function applyTheme(){const t=THEMES.find(x=>x[0]===S.theme)||THEMES[0];document.documentElement.dataset.theme=t[0];
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content='#F3F5F9'}
+function drawThemes(){$('sTheme').innerHTML=THEMES.map(([k,n,c])=>`<button data-th="${k}" class="${(S.theme||'blue')===k?'on':''}"><i style="background:linear-gradient(135deg,${c},${c}cc)"></i>${n}</button>`).join('')}
+$('sTheme').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;S.theme=b.dataset.th;applyTheme();save();drawThemes();render();sfx('tap')};
 function openSettings(){
+  drawThemes();
   $('sMonthLbl').textContent=(+viewYM.slice(5))+'月';
   $('sBudget').value=budgetOf(viewYM);
   $('sDefault').value=S.defaultBudget;
@@ -1758,7 +1777,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab!=='room')render()});
 if(!(window.claude&&window.claude.use)){const eb=$('exportBtn');if(eb)eb.classList.remove('hide')}
-render();
+applyTheme();render();
 cloudInit();
 })();
 </script>
