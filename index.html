@@ -720,7 +720,19 @@ html.dark .sr,html.dark .sr span,html.dark h3,html.dark .big,html.dark .stat b,h
 html.dark .sr.danger,html.dark .sr.danger span{color:var(--red)!important}
 html.dark .sr input:focus{color:var(--ink)!important}
 html.dark .stat.hl .label{color:var(--brandT)!important}
-#mpMode{margin:0 0 10px}
+#mpMode{margin:0 0 12px}
+.mmode{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mmode button{position:relative;text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.mmode b{display:block;font-size:calc(15px*var(--fz,1));font-weight:700}
+.mmode small{display:block;font-size:calc(12px*var(--fz,1));color:var(--sub);margin-top:3px}
+.mmode i{position:absolute;top:8px;right:10px;font-style:normal;font-weight:800;color:#fff;background:var(--brand);width:20px;height:20px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:12px}
+.mmode button.on{border:2px solid var(--brand);background:var(--tint)}
+.mmode button.on i{display:flex}
+html[data-skin="cozy"] .mmode button{border:1.5px solid #CFC4B4;border-radius:16px 18px 15px 17px}
+html[data-skin="cozy"] .mmode button.on{border:2px solid var(--inkline);background:var(--tint)}
+.ccmore{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px 0 4px;color:var(--brand);font-weight:600;font-size:calc(14px*var(--fz,1))}
+html.dark .ccmore{color:var(--brandT)}
+html[data-skin="cozy"] .ccmore{color:var(--brand2)}
 </style>
 </head>
 <body>
@@ -845,7 +857,7 @@ html.dark .stat.hl .label{color:var(--brandT)!important}
       <button class="sr" data-sp="backup"><span>备份与还原</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
     </div>
     <div class="sg"><button class="sr danger" id="resetBtn"><span>清空所有数据</span></button></div>
-    <div class="sfoot">小预算 · 版本 2026.12.07i</div>
+    <div class="sfoot">小预算 · 版本 2026.12.07j</div>
   </div>
 
   <div class="sp hide" data-p="look">
@@ -888,7 +900,7 @@ html.dark .stat.hl .label{color:var(--brandT)!important}
 <div class="sheet" id="mpSheet">
   <div class="grab"></div>
   <h2><span id="mpTitle">选择月份</span><button class="muted" data-close>取消</button></h2>
-  <div class="seg hide" id="mpMode"><button data-mm="comb">合并成一份总结</button><button data-mm="sep">每个月分开</button></div>
+  <div class="mmode hide" id="mpMode"><button data-mm="comb"><b>合并成一份总结</b><small>几个月加起来一起看</small><i>✓</i></button><button data-mm="sep"><b>每个月分开</b><small>每个月各自一份</small><i>✓</i></button></div>
   <div class="row" style="margin:0 4px 8px"><span class="muted" id="mpCount"></span><button class="link" id="mpAll">全选</button></div>
   <div class="sg" id="mpList"></div>
   <div class="sg hide" id="mpExtraBox" style="margin-top:12px"><button class="sr" id="mpExtra"><span id="mpExtraTxt"></span><b class="ck">✓</b></button></div>
@@ -1732,6 +1744,7 @@ function drawMoneyCard(){
   $('moneyCard').innerHTML=`${ico('wallet','hci')}<span class="t"><b>下月账单 · 信用卡</b><span class="muted">${
     c.total?`下个月要付 ${money(c.total)}`:'记录信用卡和下个月要付的'}</span></span><span class="muted">›</span>`;
 }
+let ccAll=false;
 function renderMoney(){
   moneyData();if(!planYM)planYM=nextYm(curYM());const P=PM(),c=planCalc(),l=ccLatest(),co=carryFrom(planYM),nm=planYM===nextYm(curYM());
   const row=i=>{const off=i.left!=null&&i.left<=0;return `<button class="pit${off?' offc':''}" data-pl="${i.id}"><div class="t"><div>${esc(i.name)}</div>${i.left!=null?`<div class="muted">${off?'已经付完':'还剩 '+i.left+' 期'}</div>`:''}</div><span class="a">${money(i.amt)}</span></button>`};
@@ -1751,8 +1764,9 @@ function renderMoney(){
   $('ccBox').innerHTML=`<h3>信用卡记录<span class="sm">每个月的账单</span></h3>
     ${l?`<div class="muted">最新余额（${ymZh(l.ym)}）</div><div class="big">${money(ccBal(l))}</div>
     ${L.length>1?`<div class="muted" style="margin-top:10px">每个月的余额</div><div class="ccchart">${chart}</div>`:''}`:'<div class="muted">还没有记录。可以按「贴上文字导入」把之前记的贴进来。</div>'}
-    ${rev.map(m=>`<button class="ccm" data-cc="${m.ym}"><div class="h"><b>${ymZh(m.ym)}</b><span class="bal">${money(ccBal(m))}</span></div>
+    ${(ccAll?rev:rev.slice(0,3)).map(m=>`<button class="ccm" data-cc="${m.ym}"><div class="h"><b>${ymZh(m.ym)}</b><span class="bal">${money(ccBal(m))}</span></div>
       <div class="g"><span>上期<b>${fmt(m.prev)}</b></span><span>消费<b>${fmt(m.spend)}</b></span><span>总额<b>${fmt(ccTot(m))}</b></span><span>已还<b>${fmt(m.paid)}</b></span></div></button>`).join('')}
+    ${rev.length>3?`<button class="ccmore" id="ccMore">${ccAll?'收起，只看最近 3 个月 ▴':'显示更早的 '+(rev.length-3)+' 个月 ▾'}</button>`:''}
     <div class="addrow"><button class="btn" id="ccAdd">＋ 新增月份</button></div>
     <div class="addrow"><button class="btn ghost" id="ccPaste">贴上文字导入</button>${L.length?'<button class="btn ghost" id="ccCopy">复制成文字</button>':''}</div>`;
 }
@@ -1796,6 +1810,7 @@ function parseCC(txt){
 }
 $('ccBox').addEventListener('click',async e=>{
   const c=e.target.closest('[data-cc]');if(c){ccOpen(c.dataset.cc);return}
+  if(e.target.closest('#ccMore')){ccAll=!ccAll;render();return}
   if(e.target.closest('#ccAdd')){ccOpen();return}
   if(e.target.closest('#ccCopy')){const t=ccSorted().map(m=>`*${ymEn(m.ym)}*\nPrevious Bill: ${S.cur} ${fmt(m.prev)}\nSpend: ${S.cur} ${fmt(m.spend)}\nTotal: ${S.cur} ${fmt(ccTot(m))}\nPaid: ${S.cur} ${fmt(m.paid)}\nBalance credit card ${S.cur} ${fmt(ccBal(m))}`).join('\n\n');
     try{await navigator.clipboard.writeText(t);toast('已复制，可以贴到备忘录或 WhatsApp')}catch(_){toast('这里不能复制')}return}
