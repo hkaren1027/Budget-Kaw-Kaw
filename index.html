@@ -612,7 +612,10 @@ html.dark .ccchart div.now i{background:var(--brandT)!important}
 html.dark .ccchart i{background:var(--tint3)!important}
 /* ===== settings (grouped list) ===== */
 #setSheet{background:var(--bg)!important}
-#setSheet h2{position:sticky;top:-10px;background:var(--bg);margin:0 -18px 6px;padding:6px 18px 10px;z-index:2}
+#setSheet{display:flex;flex-direction:column;overflow:hidden!important;padding-bottom:0!important}
+#setSheet h2{flex:none;margin:0 0 4px;padding:2px 0 8px}
+#setSheet .sp{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:0 -18px;padding:0 18px calc(24px + env(safe-area-inset-bottom))}
+.sheet h2 [data-close]{padding:10px 4px 10px 16px;margin:-10px -4px -10px 0}
 .sph{display:flex;align-items:center;gap:6px}
 .spback{font-family:-apple-system,'PingFang SC',sans-serif!important;font-size:calc(30px*var(--fz,1));line-height:1;color:var(--brand);padding:0 6px 4px 0;font-weight:300}
 html.dark .spback{color:var(--brandT)}
@@ -685,7 +688,7 @@ html[data-skin="cozy"] nav button.on{color:var(--brand2)!important}html[data-ski
 html[data-skin="cozy"] nav .add{background:var(--brand)!important;border:3px solid #FBF8F2!important;box-shadow:0 0 0 1.6px var(--inkline),2px 4px 0 rgba(60,45,30,.2)!important}
 html[data-skin="cozy"] .dots{background:var(--card)!important;border:1.5px solid var(--inkline)!important;color:var(--ink)!important}
 html[data-skin="cozy"] .sheet,html[data-skin="cozy"] #setSheet{background:#F7F3EC!important;border-top:1.6px solid var(--inkline)!important}
-html[data-skin="cozy"] #setSheet h2{background:#F7F3EC}
+
 html[data-skin="cozy"] .field{background:var(--card)!important;border:1.4px solid #CFC4B4!important}
 html[data-skin="cozy"] .catpick button{background:var(--card)!important;border:1.3px solid #CFC4B4!important}
 html[data-skin="cozy"] .catpick button.on{background:var(--tint)!important;border:1.6px solid var(--inkline)!important;color:var(--ink)!important}
@@ -879,7 +882,7 @@ html[data-skin="cozy"] .pitw{border-bottom:1.3px dashed #D9CEBE}
       <button class="sr" data-sp="backup"><span>备份与还原</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
     </div>
     <div class="sg"><button class="sr danger" id="resetBtn"><span>清空所有数据</span></button></div>
-    <div class="sfoot">小预算 · 版本 2026.12.07m</div>
+    <div class="sfoot">小预算 · 版本 2026.12.07n</div>
   </div>
 
   <div class="sp hide" data-p="look">
@@ -1905,7 +1908,7 @@ const AP_N={light:'浅色',dark:'深色',auto:'跟随系统'};
 function drawAppear(){$('sAppear').querySelectorAll('[data-ap]').forEach(b=>b.classList.toggle('on',b.dataset.ap===(S.appear||'light')));if($('sLookVal'))$('sLookVal').innerHTML=isCozy()?`暖暖小家 · ${AP_N[S.appear||'light']}`:`<i class="dot sm" style="background:${curTheme()[2]}"></i>${curTheme()[1]} · ${AP_N[S.appear||'light']}`}
 $('sAppear').onclick=e=>{const b=e.target.closest('[data-ap]');if(!b)return;S.appear=b.dataset.ap;save();applyAppear();drawAppear()};
 function spGo(k){document.querySelectorAll('#setSheet .sp').forEach(x=>x.classList.toggle('hide',x.dataset.p!==k));$('spBack').classList.toggle('hide',k==='main');
-  $('spTitle').textContent={main:'设置',look:'主题',cats:'分类',backup:'备份与还原'}[k];$('setSheet').scrollTop=0}
+  $('spTitle').textContent={main:'设置',look:'主题',cats:'分类',backup:'备份与还原'}[k];document.querySelectorAll('#setSheet .sp').forEach(x=>x.scrollTop=0)}
 $('setSheet').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(b){spGo(b.dataset.sp);return}if(e.target.closest('#spBack')){spGo('main');drawSetMain()}});
 function drawSetMain(){drawFsz();drawAppear();$('sCatVal').textContent=S.cats.length+' 个'}
 
