@@ -449,11 +449,11 @@ h3{font-size:16px;font-weight:700;color:var(--ink)}
 .ipg button{background:#fff!important;border:1px solid var(--line);box-shadow:none!important;border-radius:12px}
 .ipg button .sv.ipi{position:absolute;left:14%;top:14%;width:72%;height:72%;padding:18%}
 .stat{min-height:108px!important}
-.stat .label{padding-right:42px}
+.stat .label{padding-right:0;white-space:nowrap}
 .stat.hl{background:var(--tint)!important;border-color:var(--tint2)!important}
 .stat.hl .label{color:var(--brand)}
 .stat b{font-weight:700;font-size:22px;color:var(--ink)}
-.stat .ic{position:absolute;right:12px!important;top:12px!important;bottom:auto!important;width:36px!important;filter:none!important}
+.stat .ic{position:absolute;right:12px!important;bottom:12px!important;top:auto!important;width:36px!important;filter:none!important}
 .stat .ic .sv{width:36px;height:36px;padding:8px}
 .homecard .sv.hci{width:44px;height:44px;padding:10px;filter:none}
 .homecard .t b{font-size:16px}
@@ -699,8 +699,12 @@ html[data-skin="cozy"] .big{font-weight:700!important}
 /* cozy at night */
 html.dark[data-skin="cozy"]{--bg:#221F1B;--card:#2C2824;--ink:#EFE7DA;--sub:#A99E90;--line:#3D3731;--soft:#332E29;--track:#3D3731;--inkline:#8E8273;--tint:#3B2E22!important;--tint2:#5A4330!important;--tint3:#7A5A3C!important;--tint0:#2F2925!important;--brandT:#F0AE6E}
 html.dark[data-skin="cozy"] body{background:#221F1B radial-gradient(rgba(255,240,220,.035) 1px,transparent 1.2px) 0 0/7px 7px!important}
-html.dark[data-skin="cozy"] .czhero img,html.dark[data-skin="cozy"] .czban img{mix-blend-mode:normal;border-radius:22px;border:1.6px solid var(--inkline);filter:brightness(.9);background:#F4F0E8}
+html.dark[data-skin="cozy"] .czhero img,html.dark[data-skin="cozy"] .czban img{mix-blend-mode:normal;filter:brightness(.93) drop-shadow(0 6px 14px rgba(0,0,0,.35))}
 html.dark[data-skin="cozy"] .czhero{height:240px;margin-bottom:12px}
+.fsz{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px 10px 12px}
+.fsz button{height:40px;border-radius:10px;color:var(--sub);display:flex;align-items:center;justify-content:center;font-weight:600}
+.fsz button.on{background:var(--tint);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--brand)}
+.fszl{display:flex;justify-content:space-between;padding:0 16px 10px;font-size:12px;color:var(--sub)}
 html.dark[data-skin="cozy"] nav{background:#26221E!important}html.dark[data-skin="cozy"] nav .add{border-color:#26221E!important}
 html.dark[data-skin="cozy"] .sheet,html.dark[data-skin="cozy"] #setSheet,html.dark[data-skin="cozy"] #setSheet h2{background:#26221E!important}
 html.dark[data-skin="cozy"] .mbox{background:#2C2824!important}html.dark[data-skin="cozy"] .mbtns button{background:#3A342E!important}
@@ -823,6 +827,9 @@ html.dark[data-skin="cozy"] nav button.on svg{stroke:var(--brandT)!important}
     <div class="sg">
       <button class="sr" data-sp="look"><span>主题</span><em id="sLookVal"></em><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
       <button class="sr" data-sp="cats"><span>分类</span><em id="sCatVal"></em><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+      <div class="sr" style="border-bottom:0;min-height:44px"><span>字体大小</span><em id="fszVal"></em></div>
+      <div class="fsz" id="sFsz"><button data-fs="0.88" style="font-size:12px">A</button><button data-fs="0.94" style="font-size:14px">A</button><button data-fs="1" style="font-size:16px">A</button><button data-fs="1.07" style="font-size:18px">A</button><button data-fs="1.15" style="font-size:21px">A</button></div>
+      <div class="fszl" style="border-bottom:1px solid var(--line)"><span>小</span><span>标准</span><span>大</span></div>
       <button class="sr" id="soundBtn"><span>音效</span><i class="tog"></i></button>
     </div>
     <div class="sgl">资料</div>
@@ -832,7 +839,7 @@ html.dark[data-skin="cozy"] nav button.on svg{stroke:var(--brandT)!important}
       <button class="sr" data-sp="backup"><span>备份与还原</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
     </div>
     <div class="sg"><button class="sr danger" id="resetBtn"><span>清空所有数据</span></button></div>
-    <div class="sfoot">小预算 · 版本 2026.12.07g</div>
+    <div class="sfoot">小预算 · 版本 2026.12.07h</div>
   </div>
 
   <div class="sp hide" data-p="look">
@@ -1833,7 +1840,7 @@ $('planBox').addEventListener('click',async e=>{
 /* ---------- appearance: light / dark / follow system ---------- */
 const mqDark=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
 function isDark(){const a=S.appear||'light';return a==='dark'||(a==='auto'&&mqDark&&mqDark.matches)}
-function applyAppear(){const d=isDark();document.documentElement.classList.toggle('dark',d);
+function applyAppear(){const d=isDark();document.documentElement.classList.toggle('dark',d);if(typeof applySkin==='function')applySkin();
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#0E131A':'#F3F5F9'}
 if(mqDark){const f=()=>{if((S.appear||'light')==='auto')applyAppear()};mqDark.addEventListener?mqDark.addEventListener('change',f):mqDark.addListener(f)}
 const AP_N={light:'浅色',dark:'深色',auto:'跟随系统'};
@@ -1842,7 +1849,7 @@ $('sAppear').onclick=e=>{const b=e.target.closest('[data-ap]');if(!b)return;S.ap
 function spGo(k){document.querySelectorAll('#setSheet .sp').forEach(x=>x.classList.toggle('hide',x.dataset.p!==k));$('spBack').classList.toggle('hide',k==='main');
   $('spTitle').textContent={main:'设置',look:'主题',cats:'分类',backup:'备份与还原'}[k];$('setSheet').scrollTop=0}
 $('setSheet').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(b){spGo(b.dataset.sp);return}if(e.target.closest('#spBack')){spGo('main');drawSetMain()}});
-function drawSetMain(){drawAppear();$('sCatVal').textContent=S.cats.length+' 个'}
+function drawSetMain(){drawFsz();drawAppear();$('sCatVal').textContent=S.cats.length+' 个'}
 
 /* ---------- search ---------- */
 $('qIn').addEventListener('input',()=>{qStr=$('qIn').value;render()});
@@ -1859,7 +1866,7 @@ function drawGoalCard(){const G=goalsData(),sv=G.reduce((a,g)=>a+g.saved,0),tg=G
 function renderGoals(){
   const G=goalsData(),g=goalSel&&G.find(x=>x.id===goalSel);
   if(!g){goalSel=null;
-    $('goalsBox').innerHTML=`<div class="mtop"><button class="backlink" data-go="home">‹ 返回</button><h3>储蓄目标</h3><span></span></div>${isCozy()?`<div class="czban" style="display:block"><img alt="" src="${CZ}fold.webp"></div>`:''}
+    $('goalsBox').innerHTML=`<div class="mtop"><button class="backlink" data-go="home">‹ 返回</button><h3>储蓄目标</h3><span></span></div>${isCozy()?`<div class="czban" style="display:block"><img alt="" src="${CZ}fold${isDark()?'_cut':''}.webp"></div>`:''}
     ${G.length?G.map(x=>{const t=gTarget(x),p=gPct(x);return `<button class="card gcard" data-gopen="${x.id}">
       <div class="row"><b class="gn">${esc(x.name)}</b><span class="gp">${Math.floor(p)}%</span></div>
       <div class="bar"><i style="width:${p}%"></i></div>
@@ -2073,10 +2080,14 @@ function czHeroKey(){const h=new Date().getHours(),d=Math.floor(Date.now()/864e5
   const slot=h>=5&&h<10?['cook','breakfast']:h>=10&&h<14?['eat','cook']:h>=14&&h<18?['laundry','fold','draw_nap']:h>=18&&h<22?['sofa_read','phone']:['sleep','bed_laugh'];
   return slot[d%slot.length]}
 function applySkin(){const c=isCozy();document.documentElement.dataset.skin=c?'cozy':'system';
-  if(c)document.querySelectorAll('img[data-czk]').forEach(im=>{const k=im.dataset.czk==='hero'?czHeroKey():im.dataset.czk,src=CZ+k+'.webp';if(im.getAttribute('src')!==src)im.src=src})}
+  if(c)document.querySelectorAll('img[data-czk]').forEach(im=>{const k=im.dataset.czk==='hero'?czHeroKey():im.dataset.czk,src=CZ+k+(isDark()?'_cut':'')+'.webp';if(im.getAttribute('src')!==src)im.src=src})}
 function drawSkin(){const k=isCozy()?'cozy':'system';$('sSkin').querySelectorAll('[data-skin]').forEach(b=>b.classList.toggle('on',b.dataset.skin===k));$('sThemeBox').classList.toggle('hide',k!=='system')}
 $('sSkin').onclick=e=>{const b=e.target.closest('[data-skin]');if(!b)return;S.skin=b.dataset.skin;save();applySkin();drawSkin();drawAppear();render();sfx('tap')};
-function applyTheme(){applySkin();const t=THEMES.find(x=>x[0]===S.theme)||THEMES[0];document.documentElement.dataset.theme=t[0];
+const FSN={'0.88':'小','0.94':'较小','1':'标准','1.07':'较大','1.15':'大'};
+function applyFsz(){const z=S.fs||1;document.body.style.zoom=z===1?'':z}
+function drawFsz(){const z=String(S.fs||1);$('sFsz').querySelectorAll('[data-fs]').forEach(b=>b.classList.toggle('on',b.dataset.fs===z));$('fszVal').textContent=FSN[z]||'标准'}
+$('sFsz').onclick=e=>{const b=e.target.closest('[data-fs]');if(!b)return;S.fs=+b.dataset.fs;save();applyFsz();drawFsz()};
+function applyTheme(){applySkin();applyFsz();const t=THEMES.find(x=>x[0]===S.theme)||THEMES[0];document.documentElement.dataset.theme=t[0];
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content='#F3F5F9'}
 function curTheme(){return THEMES.find(x=>x[0]===S.theme)||THEMES[0]}
 function drawThemes(){const k0=curTheme()[0];$('sTheme').innerHTML=THEMES.map(([k,n,c])=>`<button class="sr${k0===k?' on':''}" data-th="${k}"><i class="dot" style="background:${c}"></i><span>${n}</span><b class="ck">✓</b></button>`).join('')}
@@ -2126,7 +2137,7 @@ async function importPick(d){
   (d.cats||[]).forEach(c=>{if(!S.cats.some(x=>x.id===c.id)&&d.expenses.some(e=>e.cat===c.id&&YS.has(e.date.slice(0,7))))S.cats.push(c)});
   S.expenses=S.expenses.filter(e=>!YS.has(e.date.slice(0,7))).concat(d.expenses.filter(e=>YS.has(e.date.slice(0,7))));
   r.months.forEach(ym=>{if(d.budgets&&d.budgets[ym]!=null)S.budgets[ym]=d.budgets[ym]});
-  if(r.extra){['cc','plan','goals','defaultBudget','cur','theme','skin','appear','muted'].forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});if(d.cats&&d.cats.length){const keep=S.cats.filter(c=>!d.cats.some(x=>x.id===c.id));S.cats=d.cats.concat(keep)}}
+  if(r.extra){['cc','plan','goals','defaultBudget','cur','theme','skin','appear','muted','fs'].forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});if(d.cats&&d.cats.length){const keep=S.cats.filter(c=>!d.cats.some(x=>x.id===c.id));S.cats=d.cats.concat(keep)}}
   save();hide();render();toast(r.months.length?'已还原 '+r.months.length+' 个月':'已还原')}
 $('importFile').onchange=e=>{
   const f=e.target.files[0]; if(!f)return;
