@@ -733,6 +733,21 @@ html[data-skin="cozy"] .mmode button.on{border:2px solid var(--inkline);backgrou
 .ccmore{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px 0 4px;color:var(--brand);font-weight:600;font-size:calc(14px*var(--fz,1))}
 html.dark .ccmore{color:var(--brandT)}
 html[data-skin="cozy"] .ccmore{color:var(--brand2)}
+.gbar{display:flex;margin:12px 0 10px}.gbar i{border-radius:0!important}.gbar i:first-child{border-radius:6px 0 0 6px!important}
+.bar i.gd,.d.gd{background:var(--green)!important}
+.gsum{display:flex;justify-content:space-between;gap:8px;font-size:calc(12px*var(--fz,1));color:var(--sub);margin-bottom:12px}
+.gsum span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.gsum b{color:var(--ink);font-weight:700}
+.gsum .d{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--brand)}
+.ccold{margin-top:12px}.ccchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ccchips button{padding:7px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-size:calc(13px*var(--fz,1));color:var(--ink)}
+.ccchips button.on{background:var(--tint);border-color:var(--brand);color:var(--ink);font-weight:600}
+html[data-skin="cozy"] .ccchips button{border:1.3px solid #CFC4B4}
+.pgrp2{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 0;font-size:calc(13px*var(--fz,1));font-weight:600;color:var(--sub)}
+.pgrp2 span{display:flex;align-items:center;gap:6px}.pgrp2 .d{display:inline-block;width:10px;height:10px;border-radius:3px}
+.pgrp2 em{font-style:normal;font-weight:400;margin-left:6px;min-width:42px;text-align:right}
+#planBox .pit{padding:8px 2px;min-height:0}
+#planBox .pit .muted{font-size:calc(12px*var(--fz,1))}
+#planBox .pbar{margin:10px 0 2px}
 </style>
 </head>
 <body>
@@ -857,7 +872,7 @@ html[data-skin="cozy"] .ccmore{color:var(--brand2)}
       <button class="sr" data-sp="backup"><span>备份与还原</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
     </div>
     <div class="sg"><button class="sr danger" id="resetBtn"><span>清空所有数据</span></button></div>
-    <div class="sfoot">小预算 · 版本 2026.12.07j</div>
+    <div class="sfoot">小预算 · 版本 2026.12.07k</div>
   </div>
 
   <div class="sp hide" data-p="look">
@@ -1744,7 +1759,7 @@ function drawMoneyCard(){
   $('moneyCard').innerHTML=`${ico('wallet','hci')}<span class="t"><b>下月账单 · 信用卡</b><span class="muted">${
     c.total?`下个月要付 ${money(c.total)}`:'记录信用卡和下个月要付的'}</span></span><span class="muted">›</span>`;
 }
-let ccAll=false;
+let ccShow=new Set();
 function renderMoney(){
   moneyData();if(!planYM)planYM=nextYm(curYM());const P=PM(),c=planCalc(),l=ccLatest(),co=carryFrom(planYM),nm=planYM===nextYm(curYM());
   const row=i=>{const off=i.left!=null&&i.left<=0;return `<button class="pit${off?' offc':''}" data-pl="${i.id}"><div class="t"><div>${esc(i.name)}</div>${i.left!=null?`<div class="muted">${off?'已经付完':'还剩 '+i.left+' 期'}</div>`:''}</div><span class="a">${money(i.amt)}</span></button>`};
@@ -1754,19 +1769,19 @@ function renderMoney(){
       <div class="mnav" style="margin:0;gap:10px"><button data-pm="-1">‹</button><span style="font-size:calc(15px*var(--fz,1))">${ymZh(planYM)}</span><button data-pm="1">›</button></div></div>
     <div class="big" style="margin-top:8px">${money(c.total)}</div>
     ${co.list.length?`<button class="carry" id="plCarry"><span>📋 一键带入${ymZh(co.from)}的 ${co.list.length} 项<small>${esc(co.list.map(i=>i.name).join('、'))} · ${money(co.list.reduce((a,i)=>a+i.amt,0))}</small></span><b>带入</b></button>`:''}
-    ${c.total?`<div class="pbar">${PK.map(([k,,,col])=>`<i style="width:${c.by[k]/T*100}%;background:${col}"></i>`).join('')}</div>
-    <div class="pleg">${PK.map(([k,e,n,col])=>`<span><i class="d" style="background:${col}"></i>${n}</span><span class="r">${money(c.by[k])}</span><span class="p">${pct(c.by[k]/T*100)}</span>`).join('')}</div>`:''}
-    ${PK.map(([k,e,n,,ph])=>{const its=P.items.filter(i=>i.kind===k);const extra=k==='cc'?ccRow:'';
-      return `<div class="pgrp"><span>${e} ${n}</span><span>${money(c.by[k])}</span></div>${extra}${its.map(row).join('')}${!extra&&!its.length?`<div class="muted" style="padding:8px 2px">还没有，${ph}</div>`:''}`}).join('')}
+    ${c.total?`<div class="pbar">${PK.map(([k,,,col])=>`<i style="width:${c.by[k]/T*100}%;background:${col}"></i>`).join('')}</div>`:''}
+    ${PK.map(([k,e,n,col])=>{const its=P.items.filter(i=>i.kind===k);const extra=k==='cc'?ccRow:'';if(!extra&&!its.length)return '';
+      return `<div class="pgrp2"><span><i class="d" style="background:${col}"></i>${n}</span><span>${money(c.by[k])}<em>${pct(c.by[k]/T*100)}</em></span></div>${extra}${its.map(row).join('')}`}).join('')}
+    ${!c.total&&!P.items.length?'<div class="muted" style="padding:10px 2px">还没有项目。可以加固定开销、SPayLater、信用卡、亲友周转。</div>':''}
     <div class="addrow"><button class="btn" id="plAdd">＋ 加一项</button></div>`;
   const L=ccSorted(),rev=L.slice().reverse(),mx=Math.max(1,...L.map(ccBal));
   const chart=L.slice(-8).map((m,i,a)=>`<div class="${i===a.length-1?'now':''}"><i style="height:${Math.max(3,ccBal(m)/mx*62)}px"></i>${+m.ym.slice(5)}月</div>`).join('');
   $('ccBox').innerHTML=`<h3>信用卡记录<span class="sm">每个月的账单</span></h3>
     ${l?`<div class="muted">最新余额（${ymZh(l.ym)}）</div><div class="big">${money(ccBal(l))}</div>
     ${L.length>1?`<div class="muted" style="margin-top:10px">每个月的余额</div><div class="ccchart">${chart}</div>`:''}`:'<div class="muted">还没有记录。可以按「贴上文字导入」把之前记的贴进来。</div>'}
-    ${(ccAll?rev:rev.slice(0,3)).map(m=>`<button class="ccm" data-cc="${m.ym}"><div class="h"><b>${ymZh(m.ym)}</b><span class="bal">${money(ccBal(m))}</span></div>
+    ${rev.filter((m,i)=>i<3||ccShow.has(m.ym)).map(m=>`<button class="ccm" data-cc="${m.ym}"><div class="h"><b>${ymZh(m.ym)}</b><span class="bal">${money(ccBal(m))}</span></div>
       <div class="g"><span>上期<b>${fmt(m.prev)}</b></span><span>消费<b>${fmt(m.spend)}</b></span><span>总额<b>${fmt(ccTot(m))}</b></span><span>已还<b>${fmt(m.paid)}</b></span></div></button>`).join('')}
-    ${rev.length>3?`<button class="ccmore" id="ccMore">${ccAll?'收起，只看最近 3 个月 ▴':'显示更早的 '+(rev.length-3)+' 个月 ▾'}</button>`:''}
+    ${rev.length>3?`<div class="ccold"><div class="muted">更早的月份（点一下显示）</div><div class="ccchips">${rev.slice(3).map(m=>`<button class="${ccShow.has(m.ym)?'on':''}" data-ccshow="${m.ym}">${ccShow.has(m.ym)?'✓ ':''}${ymZh(m.ym)}</button>`).join('')}</div></div>`:''}
     <div class="addrow"><button class="btn" id="ccAdd">＋ 新增月份</button></div>
     <div class="addrow"><button class="btn ghost" id="ccPaste">贴上文字导入</button>${L.length?'<button class="btn ghost" id="ccCopy">复制成文字</button>':''}</div>`;
 }
@@ -1810,7 +1825,7 @@ function parseCC(txt){
 }
 $('ccBox').addEventListener('click',async e=>{
   const c=e.target.closest('[data-cc]');if(c){ccOpen(c.dataset.cc);return}
-  if(e.target.closest('#ccMore')){ccAll=!ccAll;render();return}
+  const cs=e.target.closest('[data-ccshow]');if(cs){const k=cs.dataset.ccshow;ccShow.has(k)?ccShow.delete(k):ccShow.add(k);render();return}
   if(e.target.closest('#ccAdd')){ccOpen();return}
   if(e.target.closest('#ccCopy')){const t=ccSorted().map(m=>`*${ymEn(m.ym)}*\nPrevious Bill: ${S.cur} ${fmt(m.prev)}\nSpend: ${S.cur} ${fmt(m.spend)}\nTotal: ${S.cur} ${fmt(ccTot(m))}\nPaid: ${S.cur} ${fmt(m.paid)}\nBalance credit card ${S.cur} ${fmt(ccBal(m))}`).join('\n\n');
     try{await navigator.clipboard.writeText(t);toast('已复制，可以贴到备忘录或 WhatsApp')}catch(_){toast('这里不能复制')}return}
@@ -1882,7 +1897,9 @@ let goalSel=null,gEdit=null;
 function goalsData(){if(!Array.isArray(S.goals))S.goals=[];return S.goals}
 const gSubSum=g=>(g.subs||[]).reduce((a,x)=>a+x.amt,0);
 const gTarget=g=>{if(g.target==null||g.target<gSubSum(g))g.target=gSubSum(g);return g.target||0};
-const gPct=g=>{const t=gTarget(g);return t?Math.min(100,g.saved/t*100):0};
+const gDone=g=>(g.subs||[]).filter(x=>x.done).reduce((a,x)=>a+x.amt,0);
+const gHave=g=>g.saved+gDone(g);
+const gPct=g=>{const t=gTarget(g);return t?Math.min(100,gHave(g)/t*100):0};
 function drawGoalCard(){const G=goalsData(),sv=G.reduce((a,g)=>a+g.saved,0),tg=G.reduce((a,g)=>a+gTarget(g),0);
   $('goalCard').innerHTML=`${ico('piggy','hci')}<span class="t"><b>储蓄目标</b><span class="muted">${G.length?`已存 ${money(sv)} / ${money(tg)} · ${G.length} 个目标`:'定个目标，一点一点存起来'}</span></span><span class="muted">›</span>`}
 function renderGoals(){
@@ -1892,15 +1909,15 @@ function renderGoals(){
     ${G.length?G.map(x=>{const t=gTarget(x),p=gPct(x);return `<button class="card gcard" data-gopen="${x.id}">
       <div class="row"><b class="gn">${esc(x.name)}</b><span class="gp">${Math.floor(p)}%</span></div>
       <div class="bar"><i style="width:${p}%"></i></div>
-      <div class="row muted"><span>已存 <b style="color:var(--ink)">${money(x.saved)}</b> / ${money(t)}</span><span>${x.subs&&x.subs.length?x.subs.filter(s=>s.done).length+'/'+x.subs.length+' 个小目标':''}</span></div></button>`}).join('')
+      <div class="row muted"><span>${money(gHave(x))} / ${money(t)}</span><span>${x.subs&&x.subs.length?x.subs.filter(s=>s.done).length+'/'+x.subs.length+' 个小目标':''}</span></div></button>`}).join('')
       :'<div class="card empty">还没有储蓄目标<br><span style="font-size:calc(13px*var(--fz,1))">例如：搬新家、去旅行、紧急备用金</span></div>'}
     <button class="btn" id="gAdd">＋ 新目标</button>`;return}
-  const t=gTarget(g),p=gPct(g),left=Math.max(0,t-g.saved);
+  const t=gTarget(g),p=gPct(g),dn=gDone(g),left=Math.max(0,t-gHave(g)),ps=t?Math.min(100,g.saved/t*100):0,pd=t?Math.min(100-ps,dn/t*100):0;
   $('goalsBox').innerHTML=`<div class="mtop"><button class="backlink" id="gBack">‹ 全部目标</button><h3>${esc(g.name)}</h3><button class="link" id="gEditBtn" style="justify-self:end">修改</button></div>
    <div class="card">
-     <div class="muted">已存</div><div class="big">${money(g.saved)}</div>
-     <div class="bar"><i style="width:${p}%"></i></div>
-     <div class="row muted"><span>目标 ${money(t)}</span><span>${left?'还差 '+money(left):'🎉 达成了！'}</span></div>
+     <div class="row" style="align-items:flex-end"><div><div class="muted">还差</div><div class="big">${left?money(left):'🎉 达成了'}</div></div><div class="muted" style="text-align:right">目标<br><b style="color:var(--ink);font-size:calc(15px*var(--fz,1))">${money(t)}</b></div></div>
+     <div class="bar gbar"><i class="gd" style="width:${pd}%"></i><i style="width:${ps}%"></i></div>
+     <div class="gsum"><span><i class="d gd"></i>已完成的小目标<b>${money(dn)}</b></span><span><i class="d"></i>已存（还没用）<b>${money(g.saved)}</b></span></div>
      <div class="addrow"><button class="btn" id="gIn">存入</button><button class="btn ghost" id="gOut">取出</button></div>
    </div>
    <div class="card">
@@ -1908,7 +1925,7 @@ function renderGoals(){
      ${g.subs.map(x=>`<div class="gsub${x.done?' done':''}"><button class="gck" data-gdone="${x.id}" aria-label="完成">${x.done?'✓':''}</button><button class="gt" data-gsub="${x.id}"><span>${esc(x.name)}</span><b>${money(x.amt)}</b></button></div>`).join('')||'<div class="muted" style="padding:6px 2px 4px">例如：搬新家 → 沙发、电视、冰箱</div>'}
      <div class="addrow"><button class="btn ghost" id="gSubAdd">＋ 加小目标</button></div>
    </div>
-   ${g.log&&g.log.length?`<div class="card"><h3>存钱记录</h3>${g.log.slice().reverse().slice(0,30).map(l=>`<div class="pit" style="cursor:default"><div class="t"><div>${l.amt>0?'存入':'取出'}</div><div class="muted">${fmtDay(l.d)}</div></div><span class="a" style="color:${l.amt>0?'var(--green)':'var(--red)'}">${l.amt>0?'+':'-'}${money(Math.abs(l.amt))}</span></div>`).join('')}</div>`:''}`;
+   ${g.log&&g.log.length?`<div class="card"><h3>存钱记录</h3>${g.log.slice().reverse().slice(0,30).map(l=>`<div class="pit" style="cursor:default"><div class="t"><div>${l.note?esc(l.note):(l.amt>0?'存入':'取出')}</div><div class="muted">${fmtDay(l.d)}</div></div><span class="a" style="color:${l.amt>0?'var(--green)':'var(--red)'}">${l.amt>0?'+':'-'}${money(Math.abs(l.amt))}</span></div>`).join('')}</div>`:''}`;
 }
 function gOpen(mode,id){ // mode: goal | sub
   gEdit={mode,id};const g=goalSel&&goalsData().find(x=>x.id===goalSel);
@@ -1946,7 +1963,12 @@ $('goalsBox').addEventListener('click',async e=>{const G=goalsData(),g=G.find(x=
   if(e.target.closest('#gEditBtn')){gOpen('goal',goalSel);return}
   if(e.target.closest('#gSubAdd')){gOpen('sub');return}
   const sb=e.target.closest('[data-gsub]');if(sb){gOpen('sub',sb.dataset.gsub);return}
-  const dn=e.target.closest('[data-gdone]');if(dn){const x=g.subs.find(y=>y.id===dn.dataset.gdone);x.done=!x.done;save();sfx(x.done?'coin':'tick');render();return}
+  const dn=e.target.closest('[data-gdone]');if(dn){const x=g.subs.find(y=>y.id===dn.dataset.gdone);
+    if(!x.done){let use=0;if(g.saved>0){const u=Math.min(g.saved,x.amt);
+        if(await ask(`「${esc(x.name)}」完成了 🎉<br>这 ${money(x.amt)} 是用存下来的钱付的吗？<br><span class="muted" style="font-size:calc(13px*var(--fz,1))">是的话会从「已存」扣掉 ${money(u)}；不是（用别的钱付）就只打勾。</span>`,'是，从已存扣'))use=u}
+      x.done=true;x.used=use;if(use){g.saved=Math.round((g.saved-use)*100)/100;(g.log=g.log||[]).push({d:todayStr(),amt:-use,note:'买了 '+x.name})}sfx('coin')}
+    else{x.done=false;if(x.used){g.saved=Math.round((g.saved+x.used)*100)/100;(g.log=g.log||[]).push({d:todayStr(),amt:x.used,note:'取消完成 '+x.name});x.used=0}sfx('tick')}
+    save();render();return}
   const io=e.target.closest('#gIn,#gOut');if(io){const out=io.id==='gOut';
     const v=await ask(out?'要取出多少？':'这次存入多少？','好','','');if(v===false||v==null)return;const n=num(v);if(!(n>0)){toast('请输入金额');return}
     if(out&&n>g.saved){toast('不能取出比已存的多');return}
