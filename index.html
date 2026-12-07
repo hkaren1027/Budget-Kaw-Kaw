@@ -609,6 +609,35 @@ html.dark .prev{background:var(--soft)!important}
 html.dark .seg button.on{box-shadow:none;background:#2C3544}html.dark .seg{background:#0E131A}
 html.dark .ccchart div.now i{background:var(--brandT)!important}
 html.dark .ccchart i{background:var(--tint3)!important}
+/* ===== settings (grouped list) ===== */
+#setSheet{background:var(--bg)!important}
+#setSheet h2{position:sticky;top:-10px;background:var(--bg);margin:0 -18px 6px;padding:6px 18px 10px;z-index:2}
+.sph{display:flex;align-items:center;gap:6px}
+.spback{font-family:-apple-system,'PingFang SC',sans-serif!important;font-size:30px;line-height:1;color:var(--brand);padding:0 6px 4px 0;font-weight:300}
+html.dark .spback{color:var(--brandT)}
+.sgl{font-size:13px;color:var(--sub);margin:18px 4px 8px}
+.sg{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:6px}
+.sg.sgpad{padding:2px 14px}
+.sr{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 14px;text-align:left;font-size:15px;color:var(--ink);background:none;border-bottom:1px solid var(--line)}
+.sg>.sr:last-child,.sg>.sr:last-of-type{border-bottom:0}
+.sr>span{flex:1;min-width:0}
+.sr em{font-style:normal;color:var(--sub);font-size:14px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.sr input{border:0;outline:0;background:none;text-align:right;color:var(--sub);font-size:15px;width:45%;padding:14px 0;-webkit-appearance:none}
+.sr input:focus{color:var(--ink)}
+.sr .chev{width:16px;height:16px;color:#B8BFCC;flex:none}
+.sr.danger{color:var(--red);justify-content:center}.sr.danger span{flex:none}
+.sr .ck{color:var(--brand);font-weight:700;visibility:hidden}.sr.on .ck{visibility:visible}
+html.dark .sr .ck{color:var(--brandT)}
+.dot{width:22px;height:22px;border-radius:50%;flex:none;display:inline-block}
+.dot.sm{width:12px;height:12px}
+.tog{position:relative;width:46px;height:28px;border-radius:14px;background:#D5DAE3;flex:none;transition:background .2s}
+.tog::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sr.on .tog{background:var(--green)}.sr.on .tog::after{transform:translateX(18px)}
+html.dark .tog{background:#3A4350}
+.sfoot{text-align:center;color:var(--sub);font-size:12px;margin:18px 0 6px;line-height:1.6}
+.newcat{display:flex;align-items:center;gap:10px;padding:8px 0}
+.newcat input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:15px;color:var(--ink);padding:10px 0}
+#sCats .item{padding:8px 0}
 </style>
 </head>
 <body>
@@ -706,32 +735,60 @@ html.dark .ccchart i{background:var(--tint3)!important}
 <div id="printArea"></div>
 <div class="sheet" id="setSheet">
   <div class="grab"></div>
-  <h2>设置<button class="muted" data-close>完成</button></h2>
-  <div class="sec">预算</div>
-  <div class="field"><label id="sMonthLbl">本月</label><input id="sBudget" type="text" inputmode="decimal"></div>
-  <div class="field"><label>默认</label><input id="sDefault" type="text" inputmode="decimal" placeholder="新月份自动用这个"></div>
-  <div class="field"><label>货币</label><input id="sCur" type="text" maxlength="4"></div>
-  <div class="sec">外观</div>
-  <div class="seg" id="sAppear"><button data-ap="light">浅色</button><button data-ap="dark">深色</button><button data-ap="auto">跟随系统</button></div>
-  <div class="sec">主题颜色</div>
-  <div class="thg" id="sTheme"></div>
-  <div class="sec">分类 <span style="font-size:12px;opacity:.8">· 按住 ≡ 拖动排序，点图标可以更换</span></div>
-  <div class="catlist" id="sCats"></div>
-  <div class="field" style="margin-top:8px"><button id="sNewIco" class="nib" aria-label="选择图标"></button><input id="sNewCat" type="text" placeholder="新分类名称" maxlength="8"><button class="link" id="sAddCat">添加</button></div>
-  <div class="sec">音效与存档</div>
-  <button class="btn ghost" id="soundBtn"></button>
-  <div class="muted" id="saveInfo" style="text-align:center;margin:10px 0 4px"></div>
-  <div class="sec">汇出</div>
-  <button class="btn ghost" id="xlsBtn">汇出 Excel（全部资料）</button>
-  <button class="btn ghost" id="pdfBtn">汇出 PDF（<span id="pdfMon">本月</span>报告）</button>
-  <div class="sec">备份（换手机或清理 Safari 前记得备份）</div>
-  <button class="btn ghost" id="copyBtn">复制备份文字</button>
-  <button class="btn ghost" id="pasteBtn">贴上备份文字来还原</button>
-  <button class="btn ghost hide" id="exportBtn">导出备份文件</button>
-  <button class="btn ghost" id="importBtn">导入备份文件</button>
-  <input type="file" id="importFile" accept=".json,application/json" class="hide">
-  <button class="btn danger" id="resetBtn" style="margin-top:18px">清空所有数据</button>
-  <div class="muted" style="text-align:center;margin-top:14px">小预算 · 版本 2026.12.07c</div>
+  <h2><span class="sph"><button class="spback hide" id="spBack" aria-label="返回">‹</button><span id="spTitle">设置</span></span><button class="muted" data-close>完成</button></h2>
+
+  <div class="sp" data-p="main">
+    <div class="sgl">预算</div>
+    <div class="sg">
+      <label class="sr"><span id="sMonthLbl">本月预算</span><input id="sBudget" type="text" inputmode="decimal"></label>
+      <label class="sr"><span>默认预算</span><input id="sDefault" type="text" inputmode="decimal" placeholder="新月份用"></label>
+      <label class="sr"><span>货币</span><input id="sCur" type="text" maxlength="4"></label>
+    </div>
+    <div class="sgl">个人化</div>
+    <div class="sg">
+      <button class="sr" data-sp="look"><span>外观与颜色</span><em id="sLookVal"></em><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="sr" data-sp="cats"><span>分类</span><em id="sCatVal"></em><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="sr" id="soundBtn"><span>音效</span><i class="tog"></i></button>
+    </div>
+    <div class="sgl">资料</div>
+    <div class="sg">
+      <button class="sr" id="xlsBtn"><span>汇出 Excel</span><em>全部资料</em><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="sr" id="pdfBtn"><span>汇出 PDF</span><em><span id="pdfMon">本月</span>报告</em><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="sr" data-sp="backup"><span>备份与还原</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+    </div>
+    <div class="sg"><button class="sr danger" id="resetBtn"><span>清空所有数据</span></button></div>
+    <div class="sfoot">小预算 · 版本 2026.12.07e</div>
+  </div>
+
+  <div class="sp hide" data-p="look">
+    <div class="sgl">外观</div>
+    <div class="sg" id="sAppear">
+      <button class="sr" data-ap="light"><span>浅色</span><b class="ck">✓</b></button>
+      <button class="sr" data-ap="dark"><span>深色</span><b class="ck">✓</b></button>
+      <button class="sr" data-ap="auto"><span>跟随系统</span><b class="ck">✓</b></button>
+    </div>
+    <div class="sgl">主题颜色</div>
+    <div class="sg" id="sTheme"></div>
+  </div>
+
+  <div class="sp hide" data-p="cats">
+    <div class="sgl">按住 ≡ 拖动排序，点图标可以更换</div>
+    <div class="sg sgpad"><div class="catlist" id="sCats"></div></div>
+    <div class="sgl">新增分类</div>
+    <div class="sg sgpad"><div class="newcat"><button id="sNewIco" class="nib" aria-label="选择图标"></button><input id="sNewCat" type="text" placeholder="分类名称" maxlength="8"><button class="link" id="sAddCat">添加</button></div></div>
+  </div>
+
+  <div class="sp hide" data-p="backup">
+    <div class="sgl">换手机或清理 Safari 资料前，记得先备份</div>
+    <div class="sg">
+      <button class="sr" id="copyBtn"><span>复制备份文字</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="sr" id="pasteBtn"><span>贴上备份文字来还原</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="sr hide" id="exportBtn"><span>导出备份文件</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="sr" id="importBtn"><span>导入备份文件</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" class="hide">
+    <div class="sfoot" id="saveInfo"></div>
+  </div>
 </div>
 
 <div class="sheet" id="gSheet">
@@ -1689,8 +1746,13 @@ function isDark(){const a=S.appear||'light';return a==='dark'||(a==='auto'&&mqDa
 function applyAppear(){const d=isDark();document.documentElement.classList.toggle('dark',d);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#0E131A':'#F3F5F9'}
 if(mqDark){const f=()=>{if((S.appear||'light')==='auto')applyAppear()};mqDark.addEventListener?mqDark.addEventListener('change',f):mqDark.addListener(f)}
-function drawAppear(){$('sAppear').querySelectorAll('[data-ap]').forEach(b=>b.classList.toggle('on',b.dataset.ap===(S.appear||'light')))}
+const AP_N={light:'浅色',dark:'深色',auto:'跟随系统'};
+function drawAppear(){$('sAppear').querySelectorAll('[data-ap]').forEach(b=>b.classList.toggle('on',b.dataset.ap===(S.appear||'light')));if($('sLookVal'))$('sLookVal').innerHTML=`<i class="dot sm" style="background:${curTheme()[2]}"></i>${curTheme()[1]} · ${AP_N[S.appear||'light']}`}
 $('sAppear').onclick=e=>{const b=e.target.closest('[data-ap]');if(!b)return;S.appear=b.dataset.ap;save();applyAppear();drawAppear()};
+function spGo(k){document.querySelectorAll('#setSheet .sp').forEach(x=>x.classList.toggle('hide',x.dataset.p!==k));$('spBack').classList.toggle('hide',k==='main');
+  $('spTitle').textContent={main:'设置',look:'外观与颜色',cats:'分类',backup:'备份与还原'}[k];$('setSheet').scrollTop=0}
+$('setSheet').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(b){spGo(b.dataset.sp);return}if(e.target.closest('#spBack')){spGo('main');drawSetMain()}});
+function drawSetMain(){drawAppear();$('sCatVal').textContent=S.cats.length+' 个'}
 
 /* ---------- search ---------- */
 $('qIn').addEventListener('input',()=>{qStr=$('qIn').value;render()});
@@ -1800,7 +1862,12 @@ function buildXlsx(){moneyData();goalsData();
    ...sheets.map((x,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:sheetXML(x[1],x[2])}))];
   return makeZip(f)}
 async function deliver(blob,name){
-  try{const file=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const file=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==='AbortError')return}
+    // the share sheet needs a fresh tap: ask once more
+    if(await ask('「'+name+'」准备好了','分享 / 储存')){try{await navigator.share({files:[file],title:name})}catch(e){}}
+    return}
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 $('xlsBtn').onclick=()=>{try{deliver(buildXlsx(),'小预算-'+todayStr()+'.xlsx');toast('已生成 Excel')}catch(e){toast('汇出失败')}};
 function buildReport(ym){moneyData();const t=stats(ym),cats=Object.entries(t.byCat).sort((a,b)=>b[1]-a[1]);
@@ -1811,7 +1878,47 @@ function buildReport(ym){moneyData();const t=stats(ym),cats=Object.entries(t.byC
    <h2>明细（${ex.length} 笔）</h2><table><tr><th>日期</th><th>分类</th><th>备注</th><th class="r">金额</th></tr>${ex.map(e=>`<tr><td>${e.date.slice(5)}</td><td>${esc(catOf(e.cat).name)}</td><td>${esc(e.note||'')}</td><td class="r">${money(e.amount)}</td></tr>`).join('')}<tr class="tot"><td colspan="3">合计</td><td class="r">${money(t.spent)}</td></tr></table>
    ${l||nb.total?`<h2>信用卡与下月账单</h2><table>${l?`<tr><td>信用卡最新余额（${ymZh(l.ym)}）</td><td class="r">${money(ccBal(l))}</td></tr>`:''}${nb.total?PK.map(([k,,n])=>nb.by[k]?`<tr><td>${ymZh(nextYm(ym))} · ${n}</td><td class="r">${money(nb.by[k])}</td></tr>`:'').join('')+`<tr class="tot"><td>${ymZh(nextYm(ym))} 要付</td><td class="r">${money(nb.total)}</td></tr>`:''}</table>`:''}
    ${S.goals&&S.goals.length?`<h2>储蓄目标</h2><table><tr><th>目标</th><th class="r">已存</th><th class="r">目标</th><th class="r">进度</th></tr>${S.goals.map(g=>`<tr><td>${esc(g.name)}</td><td class="r">${money(g.saved)}</td><td class="r">${money(gTarget(g))}</td><td class="r">${Math.floor(gPct(g))}%</td></tr>`).join('')}</table>`:''}`}
-$('pdfBtn').onclick=()=>{$('printArea').innerHTML=buildReport(viewYM);hide();setTimeout(()=>{try{window.print()}catch(e){toast('这里不能打印')}},350)};
+/* real PDF file: report drawn on canvas pages (A4), embedded as JPEG — works inside the home-screen app */
+function reportPages(ym){moneyData();goalsData();
+  const W=595,H=842,K=2.4,M=40,FF='-apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif',BR=getComputedStyle(document.documentElement).getPropertyValue('--brand').trim()||'#0B4EA2';
+  const pages=[];let c,x,y;
+  const np=()=>{c=document.createElement('canvas');c.width=W*K;c.height=H*K;x=c.getContext('2d');x.scale(K,K);x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='alphabetic';pages.push(c);y=M;
+    x.font='9px '+FF;x.fillStyle='#999';x.textAlign='right';x.fillText('第 '+pages.length+' 页',W-M,H-20);x.textAlign='left'};
+  const need=h=>{if(y+h>H-M)np()};
+  const txt=(t,px,py,o={})=>{x.font=(o.b?'600 ':'')+(o.s||10.5)+'px '+FF;x.fillStyle=o.c||'#1A2233';x.textAlign=o.r?'right':'left';
+    let tt=String(t);if(o.w){while(x.measureText(tt).width>o.w&&tt.length>1)tt=tt.slice(0,-1);if(tt!==String(t))tt=tt.slice(0,-1)+'…'}x.fillText(tt,px,py);x.textAlign='left'};
+  const h2=t=>{need(40);y+=14;txt(t,M,y+12,{b:1,s:13,c:BR});y+=22};
+  const table=(cols,rows,tot)=>{const tw=W-2*M;const head=()=>{x.fillStyle='#EEF3FA';x.fillRect(M,y,tw,20);let cx=M;cols.forEach(cl=>{txt(cl[0],cl[2]?cx+cl[1]*tw-6:cx+6,y+14,{b:1,s:9.5,r:cl[2],c:'#44506A'});cx+=cl[1]*tw});y+=20};
+    head();rows.forEach((r,i)=>{if(y+20>H-M){np();head()}let cx=M;r.forEach((v,j)=>{const cl=cols[j];txt(v,cl[2]?cx+cl[1]*tw-6:cx+6,y+14,{r:cl[2],w:cl[1]*tw-12,b:tot&&i===rows.length-1})
+      ;cx+=cl[1]*tw});y+=20;x.fillStyle='#E6E9EF';x.fillRect(M,y-.5,tw,.5)})};
+  np();
+  const t=stats(ym),cats=Object.entries(t.byCat).sort((a,b)=>b[1]-a[1]),ex=t.exps.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
+  txt(ymZh(ym)+' 消费报告',M,y+20,{b:1,s:22});txt('小预算 · '+todayStr()+' 汇出',M,y+38,{s:9.5,c:'#777'});y+=50;x.fillStyle=BR;x.fillRect(M,y,W-2*M,2);y+=16;
+  const boxes=[['预算',money(t.budget)],['已花',money(t.spent)],[t.remaining<0?'超出':'剩余',money(Math.abs(t.remaining))],['没花钱的日子',t.noSpend+' 天']],bw=(W-2*M-24)/4;
+  boxes.forEach((bx,i)=>{const bx0=M+i*(bw+8);x.strokeStyle='#DDE2EA';x.lineWidth=1;x.beginPath();x.roundRect?x.roundRect(bx0,y,bw,48,6):x.rect(bx0,y,bw,48);x.stroke();
+    txt(bx[0],bx0+8,y+16,{s:9,c:'#777'});txt(bx[1],bx0+8,y+36,{b:1,s:13,c:i===2&&t.remaining<0?'#C62828':'#1A2233',w:bw-14})});y+=60;
+  h2('花在哪里');table([['分类',.4],['金额',.2,1],['占预算',.2,1],['占已花',.2,1]],cats.length?cats.map(([id,v])=>[catOf(id).name,money(v),t.budget?(v/t.budget*100).toFixed(1)+'%':'—',(v/t.spent*100).toFixed(1)+'%']):[['没有记录','','','']]);
+  h2('明细（'+ex.length+' 笔）');table([['日期',.14],['分类',.2],['备注',.42],['金额',.24,1]],[...ex.map(e=>[e.date.slice(5),catOf(e.cat).name,e.note||'',money(e.amount)]),['合计','','',money(t.spent)]],1);
+  const l=ccLatest(),nb=planCalc(nextYm(ym));
+  if(l||nb.total){const r=[];if(l)r.push(['信用卡最新余额（'+ymZh(l.ym)+'）',money(ccBal(l))]);PK.forEach(([k,,n])=>{if(nb.by[k])r.push([ymZh(nextYm(ym))+' · '+n,money(nb.by[k])])});if(nb.total)r.push([ymZh(nextYm(ym))+' 要付',money(nb.total)]);
+    h2('信用卡与下月账单');table([['项目',.7],['金额',.3,1]],r,!!nb.total)}
+  if(S.goals.length){h2('储蓄目标');table([['目标',.4],['已存',.2,1],['目标金额',.22,1],['进度',.18,1]],S.goals.map(g=>[g.name,money(g.saved),money(gTarget(g)),Math.floor(gPct(g))+'%']))}
+  return pages}
+function pdfFromPages(pages){const W=595,H=842,enc=new TextEncoder(),chunks=[],offs=[];let len=0;
+  const add=b=>{if(typeof b==='string')b=enc.encode(b);chunks.push(b);len+=b.length};
+  const imgs=pages.map(c=>{const d=atob(c.toDataURL('image/jpeg',.9).split(',')[1]),u=new Uint8Array(d.length);for(let i=0;i<d.length;i++)u[i]=d.charCodeAt(i);return {u,w:c.width,h:c.height}});
+  const n=pages.length,obj=id=>{offs[id]=len;add(id+' 0 obj\n')};
+  add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1);add('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  obj(2);add('<< /Type /Pages /Count '+n+' /Kids ['+imgs.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>\nendobj\n');
+  imgs.forEach((im,i)=>{const pid=3+i*3,cid=pid+1,iid=pid+2,cs='q '+W+' 0 0 '+H+' 0 0 cm /Im0 Do Q';
+    obj(pid);add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /XObject << /Im0 '+iid+' 0 R >> >> /Contents '+cid+' 0 R >>\nendobj\n');
+    obj(cid);add('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream\nendobj\n');
+    obj(iid);add('<< /Type /XObject /Subtype /Image /Width '+im.w+' /Height '+im.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+im.u.length+' >>\nstream\n');add(im.u);add('\nendstream\nendobj\n')});
+  const total=3+n*3,xref=len;let x='xref\n0 '+total+'\n0000000000 65535 f \n';for(let i=1;i<total;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  add(x+'trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
+  return new Blob(chunks,{type:'application/pdf'})}
+$('pdfBtn').onclick=()=>{try{const b=pdfFromPages(reportPages(viewYM));deliver(b,'小预算-'+viewYM+'-报告.pdf')}catch(e){console.error(e);toast('生成 PDF 失败')}};
 
 /* ---------- settings ---------- */
 let newIc=null,icCb=null,dragCat=null;
@@ -1841,14 +1948,15 @@ function drawSetCats(){
   $('sCats').innerHTML=S.cats.map(c=>`<div class="item" data-cid="${c.id}"><span class="dh" aria-label="拖动排序">≡</span><button class="emo icb" data-ico="${c.id}">${catIc(c)}</button><div class="t">${esc(c.name)}</div>${S.cats.length>1?`<button class="x" data-rm="${c.id}">删除</button>`:''}</div>`).join('');
   $('sNewIco').innerHTML=icHTML(newIc)||'🙂';
 }
-const THEMES=[['blue','深海蓝','#0B4EA2','#F3F5F9'],['green','森林绿','#0F7A55','#F3F6F4'],['teal','湖水青','#0E7C86','#F2F6F7'],['purple','暗夜紫','#5B3DB5','#F5F4F9'],['red','酒红','#A8243B','#F7F4F5'],['pink','莓果粉','#C2477A','#F8F4F6'],['orange','落日橙','#D2620F','#F8F5F2'],['black','石墨黑','#2B3340','#F4F5F7']];
+const THEMES=[['blue','深海蓝','#0B4EA2'],['green','森林绿','#0F7A55'],['purple','暗夜紫','#5B3DB5'],['red','酒红','#A8243B'],['black','石墨黑','#2B3340']];
 function applyTheme(){const t=THEMES.find(x=>x[0]===S.theme)||THEMES[0];document.documentElement.dataset.theme=t[0];
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content='#F3F5F9'}
-function drawThemes(){$('sTheme').innerHTML=THEMES.map(([k,n,c])=>`<button data-th="${k}" class="${(S.theme||'blue')===k?'on':''}"><i style="background:linear-gradient(135deg,${c},${c}cc)"></i>${n}</button>`).join('')}
-$('sTheme').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;S.theme=b.dataset.th;applyTheme();save();drawThemes();render();sfx('tap')};
+function curTheme(){return THEMES.find(x=>x[0]===S.theme)||THEMES[0]}
+function drawThemes(){const k0=curTheme()[0];$('sTheme').innerHTML=THEMES.map(([k,n,c])=>`<button class="sr${k0===k?' on':''}" data-th="${k}"><i class="dot" style="background:${c}"></i><span>${n}</span><b class="ck">✓</b></button>`).join('')}
+$('sTheme').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;S.theme=b.dataset.th;applyTheme();save();drawThemes();drawAppear();render();sfx('tap')};
 function openSettings(){
-  drawThemes();drawAppear();$('pdfMon').textContent=(+viewYM.slice(5))+'月';
-  $('sMonthLbl').textContent=(+viewYM.slice(5))+'月';
+  spGo('main');drawThemes();drawAppear();drawSetMain();$('pdfMon').textContent=(+viewYM.slice(5))+'月';
+  $('sMonthLbl').textContent=(+viewYM.slice(5))+'月预算';
   $('sBudget').value=budgetOf(viewYM);
   $('sDefault').value=S.defaultBudget;
   $('sCur').value=S.cur;
@@ -2012,7 +2120,7 @@ const SFXMAP=[
 ];
 document.addEventListener('pointerdown',()=>actx(),{passive:true});
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;for(const[sel,n] of SFXMAP){if(t.closest(sel)){if(n)sfx(n);return}}sfx('soft')},true);
-function drawSoundBtn(){$('soundBtn').textContent=S.muted?'🔇 音效：关':'🔊 音效：开'}
+function drawSoundBtn(){$('soundBtn').classList.toggle('on',!S.muted)}
 $('soundBtn').onclick=()=>{S.muted=!S.muted;save();drawSoundBtn();if(S.muted)stopMusic(true);sfx('coin')};
 window.addEventListener('pagehide',save);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
