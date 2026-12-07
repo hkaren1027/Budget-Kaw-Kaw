@@ -748,6 +748,11 @@ html[data-skin="cozy"] .ccchips button{border:1.3px solid #CFC4B4}
 #planBox .pit{padding:8px 2px;min-height:0}
 #planBox .pit .muted{font-size:calc(12px*var(--fz,1))}
 #planBox .pbar{margin:10px 0 2px}
+.pitw{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.pitw .pit{border-bottom:0!important;flex:1;min-width:0}
+.pdel{flex:none;width:34px;height:34px;margin-left:4px;border-radius:50%;color:var(--sub);font-size:calc(13px*var(--fz,1));display:flex;align-items:center;justify-content:center;background:var(--soft)}
+html[data-skin="cozy"] .pitw{border-bottom:1.3px dashed #D9CEBE}
+.toast .undo{color:#FFD08A;margin-left:10px;text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -872,7 +877,7 @@ html[data-skin="cozy"] .ccchips button{border:1.3px solid #CFC4B4}
       <button class="sr" data-sp="backup"><span>备份与还原</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
     </div>
     <div class="sg"><button class="sr danger" id="resetBtn"><span>清空所有数据</span></button></div>
-    <div class="sfoot">小预算 · 版本 2026.12.07k</div>
+    <div class="sfoot">小预算 · 版本 2026.12.07l</div>
   </div>
 
   <div class="sp hide" data-p="look">
@@ -1762,13 +1767,12 @@ function drawMoneyCard(){
 let ccShow=new Set();
 function renderMoney(){
   moneyData();if(!planYM)planYM=nextYm(curYM());const P=PM(),c=planCalc(),l=ccLatest(),co=carryFrom(planYM),nm=planYM===nextYm(curYM());
-  const row=i=>{const off=i.left!=null&&i.left<=0;return `<button class="pit${off?' offc':''}" data-pl="${i.id}"><div class="t"><div>${esc(i.name)}</div>${i.left!=null?`<div class="muted">${off?'已经付完':'还剩 '+i.left+' 期'}</div>`:''}</div><span class="a">${money(i.amt)}</span></button>`};
+  const row=i=>{const off=i.left!=null&&i.left<=0;return `<div class="pitw"><button class="pit${off?' offc':''}" data-pl="${i.id}"><div class="t"><div>${esc(i.name)}</div>${i.left!=null?`<div class="muted">${off?'已经付完':'还剩 '+i.left+' 期'}</div>`:''}</div><span class="a">${money(i.amt)}</span></button><button class="pdel" data-pdel="${i.id}" aria-label="删除">✕</button></div>`};
   const ccRow=l?`<button class="pit${P.cc.on?'':' offc'}" data-pl="cc"><div class="t"><div>信用卡余额</div><div class="muted">${P.cc.on?(P.cc.amt==null?'用最新余额（'+ymZh(l.ym)+'）':'自己填的金额'):'没有算进去'}</div></div><span class="a">${money(ccPlanAmt())}</span></button>`:'';
   const T=c.total||1;
   $('planBox').innerHTML=`<div class="row" style="align-items:center"><h3 style="margin:0">${nm?'下个月':ymZh(planYM)}要付</h3>
       <div class="mnav" style="margin:0;gap:10px"><button data-pm="-1">‹</button><span style="font-size:calc(15px*var(--fz,1))">${ymZh(planYM)}</span><button data-pm="1">›</button></div></div>
     <div class="big" style="margin-top:8px">${money(c.total)}</div>
-    ${co.list.length?`<button class="carry" id="plCarry"><span>📋 一键带入${ymZh(co.from)}的 ${co.list.length} 项<small>${esc(co.list.map(i=>i.name).join('、'))} · ${money(co.list.reduce((a,i)=>a+i.amt,0))}</small></span><b>带入</b></button>`:''}
     ${c.total?`<div class="pbar">${PK.map(([k,,,col])=>`<i style="width:${c.by[k]/T*100}%;background:${col}"></i>`).join('')}</div>`:''}
     ${PK.map(([k,e,n,col])=>{const its=P.items.filter(i=>i.kind===k);const extra=k==='cc'?ccRow:'';if(!extra&&!its.length)return '';
       return `<div class="pgrp2"><span><i class="d" style="background:${col}"></i>${n}</span><span>${money(c.by[k])}<em>${pct(c.by[k]/T*100)}</em></span></div>${extra}${its.map(row).join('')}`}).join('')}
@@ -1870,6 +1874,8 @@ $('planBox').addEventListener('click',async e=>{
   const p=e.target.closest('[data-pl]');if(p){plOpen(p.dataset.pl);return}
   if(e.target.closest('#plAdd')){plOpen();return}
   const pm=e.target.closest('[data-pm]');if(pm){const[y,m]=planYM.split('-').map(Number);const d=new Date(y,m-1+(+pm.dataset.pm),1);planYM=d.getFullYear()+'-'+pad(d.getMonth()+1);render();return}
+  const pd=e.target.closest('[data-pdel]');if(pd){const P=PM(),ix=P.items.findIndex(x=>x.id===pd.dataset.pdel);if(ix<0)return;const it=P.items.splice(ix,1)[0],ym=planYM;
+    save();sfx('del');render();toastUndo('已删除「'+it.name+'」',()=>{PM(ym).items.splice(ix,0,it);save();render()});return}
   if(e.target.closest('#plCarry')){const co=carryFrom(planYM);co.list.forEach((i,n)=>PM().items.push(Object.assign({id:'p'+Date.now()+n},i)));save();sfx('coin');toast('已带入 '+co.list.length+' 项');render()}
 });
 
@@ -2343,7 +2349,9 @@ $('soundBtn').onclick=()=>{S.muted=!S.muted;save();drawSoundBtn();if(S.muted)sto
 window.addEventListener('pagehide',save);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
-let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
+function toastUndo(m,fn){const t=$('toast');t.innerHTML=esc(m)+' <b class="undo">撤销</b>';t.style.pointerEvents='auto';t.classList.add('show');clearTimeout(tt);
+  t.onclick=()=>{t.onclick=null;t.classList.remove('show');fn();sfx('tap')};tt=setTimeout(()=>{t.classList.remove('show');t.onclick=null},4000)}
+let tt;function toast(m){const t=$('toast');t.onclick=null;t.style.pointerEvents='';t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab!=='room')render()});
 if(!(window.claude&&window.claude.use)){const eb=$('exportBtn');if(eb)eb.classList.remove('hide')}
 applyTheme();render();
