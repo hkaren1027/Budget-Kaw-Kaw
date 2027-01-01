@@ -1779,7 +1779,7 @@ let ccShow=new Set();
 function renderMoney(){
   moneyData();if(!planYM)planYM=nextYm(curYM());const P=PM(),c=planCalc(),l=ccLatest(),co=carryFrom(planYM),nm=planYM===nextYm(curYM());
   const row=i=>{const off=i.left!=null&&i.left<=0;return `<div class="pitw"><button class="pit${off?' offc':''}" data-pl="${i.id}"><div class="t"><div>${esc(i.name)}</div>${i.left!=null?`<div class="muted">${off?'已经付完':'还剩 '+i.left+' 期'}</div>`:''}</div><span class="a">${money(i.amt)}</span></button><button class="pdel" data-pdel="${i.id}">删除</button></div>`};
-  const ccRow=l?`<button class="pit${P.cc.on?'':' offc'}" data-pl="cc"><div class="t"><div>信用卡余额</div><div class="muted">${P.cc.on?(P.cc.amt==null?'用最新余额（'+ymZh(l.ym)+'）':'自己填的金额'):'没有算进去'}</div></div><span class="a">${money(ccPlanAmt())}</span></button>`:'';
+  const ccRow=l?`<button class="pit${P.cc.on?'':' offc'}" data-pl="cc"><div class="t"><div>信用卡余额</div><div class="muted">${P.cc.on?(P.cc.amt==null?'账单记录（'+ymZh(l.ym)+'）':'自己填的金额'):'没有算进去'}</div></div><span class="a">${money(P.cc.amt==null?ccTot(l):ccPlanAmt())}</span></button>`:'';
   const T=c.total||1;
   $('planBox').innerHTML=`<div class="row" style="align-items:center"><h3 style="margin:0">${nm?'下个月':ymZh(planYM)}要付</h3>
       <div class="mnav" style="margin:0;gap:10px"><button data-pm="-1">‹</button><span style="font-size:calc(15px*var(--fz,1))">${ymZh(planYM)}</span><button data-pm="1">›</button></div></div>
