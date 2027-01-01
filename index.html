@@ -67,7 +67,7 @@ h3{font-size:calc(17px*var(--fz,1));margin:0 0 12px;display:flex;align-items:cen
 .item:last-child{border-bottom:0}
 .emo{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:calc(19px*var(--fz,1));flex:none;background:#fff}
 .item .t{flex:1;min-width:0}
-.item .t div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .t div{white-space:pre-wrap;overflow-wrap:anywhere}
 .item .amt{font-weight:700}
 .day-head{display:flex;justify-content:space-between;font-size:calc(13px*var(--fz,1));color:var(--sub);margin:16px 4px 6px}
 .empty{text-align:center;color:var(--sub);padding:24px 0;font-size:calc(14px*var(--fz,1))}
@@ -403,7 +403,7 @@ nav .add{background:linear-gradient(180deg,#f6bd8a,#e39a5f)!important;border:4px
 .kchips button.on{background:linear-gradient(180deg,#f3b47e,#e0955a);color:#fff}
 .prev{background:#f6ecdf;border-radius:14px;padding:10px 14px;margin-bottom:10px;font-size:calc(14px*var(--fz,1));display:flex;justify-content:space-between}
 .carry{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:12px 0 2px;padding:12px 14px;border-radius:16px;background:#fdf1e3;border:1.5px dashed #e8b98c}
-.carry span{flex:1;min-width:0;font-weight:600}.carry small{display:block;font-weight:400;color:var(--sub);font-size:calc(12px*var(--fz,1));margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.carry span{flex:1;min-width:0;font-weight:600}.carry small{display:block;font-weight:400;color:var(--sub);font-size:calc(12px*var(--fz,1));margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere}
 .carry b{background:linear-gradient(180deg,#f3b47e,#e0955a);color:#fff;border-radius:12px;padding:8px 14px;font-size:calc(14px*var(--fz,1))}
 .qchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.qchips button{padding:9px 12px;border-radius:14px;background:#fff;box-shadow:0 2px 6px rgba(150,105,60,.15);font-size:calc(14px*var(--fz,1))}
 .qchips b{color:var(--sub);font-weight:600;margin-left:4px}
@@ -560,7 +560,7 @@ h3,.homecard .t b{font-weight:600!important}
 .gck{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid #C5CCD8;color:#fff;font-size:calc(14px*var(--fz,1));font-weight:700;display:flex;align-items:center;justify-content:center}
 .gsub.done .gck{background:var(--green);border-color:var(--green)}
 .gt{flex:1;display:flex;justify-content:space-between;align-items:center;text-align:left;min-width:0}
-.gt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gt b{font-weight:600}
+.gt span{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}.gt b{font-weight:600}
 .gsub.done .gt span{text-decoration:line-through;color:var(--sub)}
 .lg-over{background:#FDEDEE!important;border-color:#F6CDD0!important}
 .field input:disabled{opacity:.55}
@@ -1269,6 +1269,24 @@ html[data-skin="matte"] body[data-tab="money"] nav button svg{width:21px;height:
  #v-money #ccBox .ccm .g span b{font-size:calc(11px*var(--fz,1))}
 }
 
+
+/* Full record text: compact one-line fields until content needs extra lines. */
+.field textarea.record-text,.newcat textarea.record-text{display:block;border:0;outline:0;background:none;color:var(--ink);flex:1;min-width:0;width:0;font:inherit;font-size:calc(16px*var(--fz,1));line-height:1.4;padding:12px 0;margin:0;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-appearance:none}
+.field:has(textarea.record-text){align-items:center}
+.item .t,.pit .t,.pit .t div,.gcard .gn,#goalsBox .mtop h3,.ledger-note,.ledger-cat,.list-title,.qchips button,.catpick button,.carry span,.er span{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.item .amt,.pit .a,.gt b,.gcard .gp,.carry b,.er b{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gt,.gcard .row{gap:8px}
+#goalsBox .mtop{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+#goalsBox .mtop h3{text-align:center}
+.qchips button{max-width:100%;text-align:left}
+.qchips b{white-space:nowrap}
+.catpick{grid-template-columns:repeat(4,minmax(0,1fr))}
+.catpick button{min-width:0;max-width:100%}
+#v-list .ledger-info,#v-list .ledger-note{max-width:100%}
+#v-list .ledger-cat>span:last-child{min-width:0;overflow-wrap:anywhere}
+#donutBox .dleg .n>span:first-child{min-width:0;overflow-wrap:anywhere}
+#mMsg{overflow-wrap:anywhere}
+
 </style>
 </head>
 <body>
@@ -1360,7 +1378,7 @@ html[data-skin="matte"] body[data-tab="money"] nav button svg{width:21px;height:
   <h2><span id="addTitle">记一笔</span><button class="muted" data-close>取消</button></h2>
   <div class="amt-in"><span class="cur"></span><input id="fAmt" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
   <div class="catpick" id="fCats"></div>
-  <div class="field"><label>备注</label><input id="fNote" type="text" placeholder="例如：午餐、Grab" maxlength="40"></div>
+  <div class="field"><label for="fNote">备注</label><textarea id="fNote" class="record-text" rows="1" placeholder="例如：午餐、Grab"></textarea></div>
   <div class="field"><label>日期</label><input id="fDate" type="date"></div>
   <button class="btn" id="saveBtn">保存</button>
   <button class="btn danger hide" id="delBtn">删除这笔</button>
@@ -1419,7 +1437,7 @@ html[data-skin="matte"] body[data-tab="money"] nav button svg{width:21px;height:
     <div class="sgl">按住 ≡ 拖动排序，点图标可以更换</div>
     <div class="sg sgpad"><div class="catlist" id="sCats"></div></div>
     <div class="sgl">新增分类</div>
-    <div class="sg sgpad"><div class="newcat"><button id="sNewIco" class="nib" aria-label="选择图标"></button><input id="sNewCat" type="text" placeholder="分类名称" maxlength="8"><button class="link" id="sAddCat">添加</button></div></div>
+    <div class="sg sgpad"><div class="newcat"><button id="sNewIco" class="nib" aria-label="选择图标"></button><textarea id="sNewCat" class="record-text" rows="1" aria-label="分类名称" placeholder="分类名称"></textarea><button class="link" id="sAddCat">添加</button></div></div>
   </div>
 
   <div class="sp hide" data-p="backup">
@@ -1448,7 +1466,7 @@ html[data-skin="matte"] body[data-tab="money"] nav button svg{width:21px;height:
 <div class="sheet" id="gSheet">
   <div class="grab"></div>
   <h2><span id="gTitle">新目标</span><button class="muted" data-close>取消</button></h2>
-  <div class="field"><label>名称</label><input id="gName" type="text" maxlength="20"></div>
+  <div class="field"><label for="gName">名称</label><textarea id="gName" class="record-text" rows="1"></textarea></div>
   <div class="field"><label>金额</label><input id="gAmt" type="text" inputmode="decimal" placeholder="0.00"></div>
   <div class="hint" id="gHint"></div>
   <button class="btn" id="gSave">保存</button>
@@ -1474,7 +1492,7 @@ html[data-skin="matte"] body[data-tab="money"] nav button svg{width:21px;height:
   <h2><span id="plTitle">下个月的开销</span><button class="muted" data-close>取消</button></h2>
   <div class="kchips" id="plKind"><button data-k="fixed">🏠 固定开销</button><button data-k="spl">🛍️ SPayLater</button></div><div class="kchips" id="plKind2"><button data-k="cc">💳 信用卡</button><button data-k="friend">🤝 亲友周转</button></div>
   <div id="plQuick"></div>
-  <div class="field"><label>名称</label><input id="plName" type="text" placeholder="例如：房租、电话费、手机分期" maxlength="20"></div>
+  <div class="field"><label for="plName">名称</label><textarea id="plName" class="record-text" rows="1" placeholder="例如：房租、电话费、手机分期"></textarea></div>
   <div class="field"><label>金额</label><input id="plAmt" type="text" inputmode="decimal" placeholder="0.00"></div>
   <div class="field"><label>剩几期</label><input id="plLeft" type="text" inputmode="numeric" placeholder="不用填（每个月都有）"></div>
   <div class="hint">分期付款可以填剩几期；固定开销可从历史记录快速加入。</div>
@@ -1682,7 +1700,7 @@ function drawDonut(st){
 }
 function ledgerItemHTML(e){
   const c=catOf(e.cat);
-  return `<button type="button" class="ledger-entry" data-edit="${esc(e.id)}"><span class="ledger-info"><span class="ledger-note">${esc(e.note||c.name)}</span><span class="ledger-cat">${catIc(c)} ${esc(c.name)}</span></span><span class="ledger-amount">-${money(e.amount)}</span></button>`;
+  return `<button type="button" class="ledger-entry" data-edit="${esc(e.id)}"><span class="ledger-info"><span class="ledger-note">${esc(e.note||c.name)}</span><span class="ledger-cat">${catIc(c)} <span>${esc(c.name)}</span></span></span><span class="ledger-amount">-${money(e.amount)}</span></button>`;
 }
 function ledgerGroupsHTML(list,showYear){
   const groups={};list.forEach(e=>(groups[e.date]=groups[e.date]||[]).push(e));
@@ -2221,7 +2239,10 @@ if(document.fonts?.ready)document.fonts.ready.then(fitHome).catch(()=>{});
 
 /* ---------- sheets ---------- */
 let openSheet=null;
-function show(el){openSheet=el;$('mask').classList.add('show');el.classList.add('show')}
+function sizeRecordText(el){el.style.height='auto';el.style.height=Math.max(46,el.scrollHeight)+'px'}
+document.querySelectorAll('textarea.record-text').forEach(el=>el.addEventListener('input',()=>sizeRecordText(el)));
+window.addEventListener('resize',()=>{if(openSheet)openSheet.querySelectorAll('textarea.record-text').forEach(sizeRecordText)});
+function show(el){openSheet=el;$('mask').classList.add('show');el.classList.add('show');el.querySelectorAll('textarea.record-text').forEach(sizeRecordText)}
 function hide(){if(openSheet)openSheet.classList.remove('show');$('mask').classList.remove('show');openSheet=null;document.activeElement&&document.activeElement.blur()}
 $('mask').onclick=hide;
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=hide);
@@ -2430,7 +2451,7 @@ function plOpen(id){
   drawFixedQuick();
   show($('plSheet'));
 }
-function drawFixedQuick(){const el=$('plQuick'),ym=planYM||nextYm(curYM()),past=!plEdit&&plKind==='fixed'?pastItems(ym):[];el.innerHTML=past.length?`<div class="fixed-quick"><div class="quick-title">历史固定开销</div><div class="hint">点击直接加入 ${ymZh(ym)}</div><div class="qchips">${past.map((i,n)=>`<button data-q="${n}">${esc(i.name)} <b>${money(i.amt)}</b></button>`).join('')}</div></div>`:'';el.onclick=e=>{const b=e.target.closest('[data-q]');if(!b||plKind!=='fixed'||plEdit||ym!==planYM)return;const i=past[+b.dataset.q];if(!i||i.kind!=='fixed'||PM(ym).items.some(c=>c.kind==='fixed'&&c.name===i.name))return;PM(ym).items.push({id:'p'+Date.now(),name:i.name,amt:i.amt,kind:'fixed',left:i.left!=null?i.left-1:null});save();sfx('coin');toast('已加入 '+i.name);drawFixedQuick();render()}}
+function drawFixedQuick(){const el=$('plQuick'),ym=planYM||nextYm(curYM()),past=!plEdit&&plKind==='fixed'?pastItems(ym):[];el.innerHTML=past.length?`<div class="fixed-quick"><div class="quick-title">历史固定开销</div><div class="hint">点击直接加入 ${ymZh(ym)}</div><div class="qchips">${past.map((i,n)=>`<button data-q="${n}">${esc(i.name)} <b>${money(i.amt)}</b></button>`).join('')}</div></div>`:'';el.onclick=e=>{const b=e.target.closest('[data-q]');if(!b||plKind!=='fixed'||plEdit||ym!==planYM)return;const i=past[+b.dataset.q];if(!i||i.kind!=='fixed'||PM(ym).items.some(c=>c.kind==='fixed'&&c.name===i.name))return;PM(ym).items.push({id:'p'+Date.now(),name:i.name,amt:i.amt,kind:'fixed',left:i.left!=null?i.left-1:null});save();sfx('coin');toast('已加入固定开销');drawFixedQuick();render()}}
 function drawPlKind(){document.querySelectorAll('#plKind [data-k],#plKind2 [data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===plKind));drawFixedQuick()}
 $('plKind').onclick=$('plKind2').onclick=e=>{const b=e.target.closest('[data-k]');if(b){plKind=b.dataset.k;drawPlKind()}};
 $('plSave').onclick=()=>{
@@ -2584,7 +2605,7 @@ function makeZip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
 const xe=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 function sheetXML(rows,widths){const col=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${
-    rows.map((r,ri)=>`<row r="${ri+1}">${r.map((v,ci)=>{const ref=col(ci)+(ri+1),st=ri===0?' s="1"':(typeof v==='number'?' s="2"':'');
+    rows.map((r,ri)=>`<row r="${ri+1}">${r.map((v,ci)=>{const ref=col(ci)+(ri+1),st=ri===0?' s="1"':(typeof v==='number'?' s="2"':' s="3"');
       return v==null||v===''?'':typeof v==='number'?`<c r="${ref}"${st}><v>${v}</v></c>`:`<c r="${ref}" t="inlineStr"${st}><is><t>${xe(v)}</t></is></c>`}).join('')}</row>`).join('')}</sheetData></worksheet>`}
 function buildXlsx(yms,mode){moneyData();goalsData();yms=(yms||exportMonths()).slice().sort();const YS=new Set(yms||exportMonths()),YP=new Set([...YS].flatMap(y=>[y,nextYm(y)]));
   const ex=S.expenses.filter(e=>YS.has(e.date.slice(0,7))).slice().sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
@@ -2605,7 +2626,7 @@ function buildXlsx(yms,mode){moneyData();goalsData();yms=(yms||exportMonths()).s
    {name:'_rels/.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
    {name:'xl/workbook.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((x,i)=>`<sheet name="${xe(x[0])}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`},
    {name:'xl/_rels/workbook.xml.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
-   {name:'xl/styles.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EEF7"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`},
+   {name:'xl/styles.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EEF7"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`},
    ...sheets.map((x,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:sheetXML(x[1],x[2])}))];
   return makeZip(f)}
 async function deliver(blob,name){
@@ -2659,9 +2680,16 @@ function reportPages(yms,mode){moneyData();goalsData();yms=[].concat(yms);
   const txt=(t,px,py,o={})=>{x.font=(o.b?'600 ':'')+(o.s||10.5)+'px '+FF;x.fillStyle=o.c||'#1A2233';x.textAlign=o.r?'right':'left';
     let tt=String(t);if(o.w){while(x.measureText(tt).width>o.w&&tt.length>1)tt=tt.slice(0,-1);if(tt!==String(t))tt=tt.slice(0,-1)+'…'}x.fillText(tt,px,py);x.textAlign='left'};
   const h2=t=>{need(40);y+=14;txt(t,M,y+12,{b:1,s:13,c:BR});y+=22};
+  const wrapCell=(value,width,bold)=>{x.font=(bold?'600 ':'')+'10.5px '+FF;const lines=[];
+    for(const para of String(value??'').split(/\r?\n/)){let line='';for(const word of para.match(/\S+|\s+/gu)||[]){if(x.measureText(line+word).width<=width){line+=word;continue}
+      if(line){lines.push(line);line=''}if(x.measureText(word).width<=width){line=word;continue}
+      for(const ch of word){if(line&&x.measureText(line+ch).width>width){lines.push(line);line=''}line+=ch}}
+      lines.push(line)}return lines.length?lines:['']};
   const table=(cols,rows,tot)=>{const tw=W-2*M;const head=()=>{x.fillStyle='#EEF3FA';x.fillRect(M,y,tw,20);let cx=M;cols.forEach(cl=>{txt(cl[0],cl[2]?cx+cl[1]*tw-6:cx+6,y+14,{b:1,s:9.5,r:cl[2],c:'#44506A'});cx+=cl[1]*tw});y+=20};
-    head();rows.forEach((r,i)=>{if(y+20>H-M){np();head()}let cx=M;r.forEach((v,j)=>{const cl=cols[j];txt(v,cl[2]?cx+cl[1]*tw-6:cx+6,y+14,{r:cl[2],w:cl[1]*tw-12,b:tot&&i===rows.length-1})
-      ;cx+=cl[1]*tw});y+=20;x.fillStyle='#E6E9EF';x.fillRect(M,y-.5,tw,.5)})};
+    need(40);head();rows.forEach((r,i)=>{const bold=tot&&i===rows.length-1,lines=r.map((v,j)=>wrapCell(v,cols[j][1]*tw-12,bold)),count=Math.max(1,...lines.map(a=>a.length));let offset=0;
+      while(offset<count){if(y+20>H-M){np();head()}const fit=Math.max(1,Math.floor((H-M-y-6)/14)),take=Math.min(count-offset,fit);let cx=M;
+        lines.forEach((ls,j)=>{const cl=cols[j];ls.slice(offset,offset+take).forEach((v,k)=>txt(v,cl[2]?cx+cl[1]*tw-6:cx+6,y+14+k*14,{r:cl[2],b:bold}));cx+=cl[1]*tw});
+        y+=6+take*14;x.fillStyle='#E6E9EF';x.fillRect(M,y-.5,tw,.5);offset+=take;if(offset<count){np();head()}}})};
   const tail=ym=>{
   const l=ccLatest(),nb=planCalc(nextYm(ym));
   if(l||nb.total){const r=[];if(l)r.push(['信用卡最新余额（'+ymZh(l.ym)+'）',money(ccBal(l))]);PK.forEach(([k,,n])=>{if(nb.by[k])r.push([ymZh(nextYm(ym))+' · '+n,money(nb.by[k])])});if(nb.total)r.push([ymZh(nextYm(ym))+' 要付',money(nb.total)]);
@@ -2778,7 +2806,7 @@ $('sCats').onclick=async e=>{
 $('sAddCat').onclick=()=>{
   const name=$('sNewCat').value.trim(); if(!name){toast('请输入分类名称');return}
   S.cats.push({id:'c'+Date.now(),emo:newIc&&newIc.startsWith('e:')?newIc.slice(2):'🏷️',name,ic:newIc||'i:other'});
-  $('sNewCat').value='';newIc=null;save();drawSetCats();toast('已添加分类');
+  $('sNewCat').value='';sizeRecordText($('sNewCat'));newIc=null;save();drawSetCats();toast('已添加分类');
 };
 $('exportBtn').onclick=async()=>{
   const json=JSON.stringify(S,null,1);
