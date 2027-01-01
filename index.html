@@ -1184,6 +1184,91 @@ html[data-skin="matte"] body[data-tab="home"] nav button.on:not(.add),html[data-
 }
 @media(max-width:360px){#v-home #statGrid .stat b{font-size:calc(18px*var(--fz,1));padding-right:25px}#v-hist #histBox .three b{font-size:calc(12px*var(--fz,1))}}
 
+/* Adaptive overview: fill the available screen instead of leaving a large blank area. */
+body[data-tab="home"] #v-home:not(.hide){display:flex;flex-direction:column;gap:clamp(8px,1.15vh,13px);min-height:var(--home-fit,0px)}
+html[data-skin="matte"] body[data-tab="home"] #hdr{height:clamp(50px,7.4vh,68px);margin-bottom:12px}
+#v-home #mainCard,html[data-skin="matte"] #v-home #mainCard{display:flex;flex-direction:column;justify-content:center;flex:1.45 0 auto;margin:0!important}
+#v-home #mainCard .mnav{font-size:calc(20px*var(--fz,1))}
+html[data-skin="matte"] #v-home #mainCard .big,#v-home #mainCard .big{font-size:calc(clamp(34px,4.4vh,40px)*var(--fz,1))}
+html[data-skin="matte"] #v-home #mainCard .piggy[data-illustration="piggy"]{width:clamp(60px,8.5vh,78px);height:clamp(60px,8.5vh,78px);right:14px}
+#v-home #statGrid{flex:2.3 0 auto;margin:0!important;gap:clamp(8px,1.1vh,12px);grid-auto-rows:minmax(min-content,1fr)}
+#v-home #statGrid .stat{min-height:clamp(78px,10.4vh,98px)!important;padding:clamp(10px,1.5vh,15px) 12px}
+#v-home #statGrid .stat .label{font-size:calc(12px*var(--fz,1))}
+#v-home #statGrid .stat b{font-size:calc(23px*var(--fz,1));padding-right:32px;margin:5px 0 3px}
+#v-home #statGrid .stat .muted{font-size:calc(11px*var(--fz,1))}
+#v-home #statGrid .stat .ic{width:clamp(36px,5.8vh,52px)!important;height:clamp(36px,5.8vh,52px)!important;right:6px!important;bottom:6px!important}
+#v-home #tipBox{flex:0 0 auto}
+#v-home #tipBox:empty{display:none}
+#v-home #tipBox .tip{margin:0!important;padding:9px 11px;font-size:calc(12px*var(--fz,1))}
+#v-home #moneyCard,#v-home #goalCard,html[data-skin="matte"] #v-home #moneyCard,html[data-skin="matte"] #v-home #goalCard{flex:.65 0 auto;min-height:clamp(55px,7.1vh,66px);margin:0!important;padding:8px 12px 8px 8px!important}
+#v-home .homecard .t b{font-size:calc(15px*var(--fz,1))}
+#v-home .homecard .t .muted{font-size:calc(12px*var(--fz,1))}
+html[data-skin="matte"] #v-home #moneyCard .sv.hci,html[data-skin="matte"] #v-home #goalCard .sv.hci{width:clamp(39px,5.8vh,49px)!important;height:clamp(39px,5.8vh,49px)!important}
+@media(max-width:360px){#v-home #statGrid .stat b{font-size:calc(20px*var(--fz,1));padding-right:26px}#v-home #statGrid .stat .label{font-size:calc(11px*var(--fz,1))}}
+/* Bills: compact two-card overview, expandable plan details and a single selected statement. */
+body[data-tab="money"]{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+#v-money .mtop,html[data-skin="matte"] #v-money .mtop{margin:5px 0 9px;min-height:33px}
+#v-money .mtop .backlink{min-height:36px}
+#v-money .mtop h3{font-size:calc(17px*var(--fz,1))}
+#v-money .card,html[data-skin="matte"] #v-money #planBox,html[data-skin="matte"] #v-money #ccBox{padding:22px 13px 12px;margin:0 0 11px}
+html[data-skin="matte"] #v-money #planBox:before,html[data-skin="matte"] #v-money #ccBox:before{height:9px}
+html[data-skin="matte"] #v-money #planBox:after,html[data-skin="matte"] #v-money #ccBox:after{top:9px;height:5px}
+#v-money #planBox h3,#v-money #ccBox h3{font-size:calc(16px*var(--fz,1));line-height:1.2;margin:0}
+#v-money #planBox .mnav{gap:3px!important;white-space:nowrap}
+#v-money #planBox .mnav span{font-size:calc(12px*var(--fz,1))!important}
+#v-money #planBox .mnav button{width:30px;height:33px;font-size:calc(21px*var(--fz,1))}
+#v-money #planBox .big,html[data-skin="matte"] #v-money #planBox .big{font-size:calc(31px*var(--fz,1));line-height:1.17;min-height:37px;margin:4px 0 3px!important;padding-right:45px}
+html[data-skin="matte"] #v-money #planBox .big:after{width:40px;height:40px;top:-1px}
+#v-money #planBox .pbar{height:10px;margin:5px 0 5px}
+#v-money .plan-summary,html[data-skin="matte"] #v-money .plan-summary{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 14px;align-items:center;gap:5px;text-align:left;padding:5px 0;min-height:38px;margin:0;border-bottom:1px solid var(--line);font-size:calc(12px*var(--fz,1));color:var(--ink)}
+#v-money .plan-summary>span:first-child{justify-self:start;min-width:0;gap:5px;padding:5px 7px;border-radius:9px!important;white-space:normal;line-height:1.2}
+#v-money .plan-summary>span:nth-child(2){justify-content:flex-end;gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#v-money .plan-summary em{min-width:35px;margin:0;font-size:calc(10.5px*var(--fz,1));color:var(--sub)}
+#v-money .plan-summary .plan-chevron{display:block;font-size:19px;font-weight:400;text-align:center;line-height:1;color:var(--sub);transition:transform .16s ease}
+#v-money .plan-summary[aria-expanded="true"] .plan-chevron{transform:rotate(90deg);color:var(--brand2)}
+#v-money .plan-detail{padding:1px 0 4px}
+#v-money #planBox .pit,html[data-skin="matte"] #v-money #planBox .pit{padding:8px 4px;min-height:35px;line-height:1.24;font-size:calc(13px*var(--fz,1))}
+#v-money #planBox .pit .muted{font-size:calc(11px*var(--fz,1))}
+#v-money #planBox .cc-plan-row,html[data-skin="matte"] #v-money #planBox .cc-plan-row{padding:8px 9px;margin:4px 0}
+#v-money #planBox .ccchk{margin:5px 0 4px 10px;font-size:calc(11px*var(--fz,1))}
+#v-money #planBox .swhint{font-size:calc(10px*var(--fz,1));margin:4px 0 0}
+#v-money #ccBox h3{gap:5px}
+#v-money #ccBox h3 .sm{font-size:calc(11px*var(--fz,1));margin-left:3px}
+html[data-skin="matte"] #v-money #ccBox h3:after{width:30px;height:30px}
+#v-money .cc-balance-line{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;margin:4px 0 3px}
+#v-money .cc-balance-line .muted{font-size:calc(11px*var(--fz,1))}
+#v-money #ccBox .cc-balance-line .big{font-size:calc(27px*var(--fz,1));line-height:1.15;margin:0;font-variant-numeric:tabular-nums}
+#v-money .cc-trend-label{font-size:calc(10.5px*var(--fz,1));margin:4px 0 0;color:var(--sub)}
+#v-money .ccchart{height:48px;gap:3px;margin:2px 0 7px}
+#v-money .ccchart .cc-chart-month{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:calc(9.5px*var(--fz,1));color:var(--sub);line-height:1.1}
+#v-money .ccchart .cc-chart-month i{width:68%;min-height:3px;margin:0 0 3px;background:var(--tint3)!important}
+#v-money .ccchart .cc-chart-month.now i{background:var(--brand)!important}
+#v-money .ccchart .cc-chart-month.selected{font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+#v-money .cc-select-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0 4px}
+#v-money .cc-select-row label{font-size:calc(12px*var(--fz,1));font-weight:600;color:var(--sub)}
+#v-money #ccRecordMonth{min-height:34px;max-width:60%;padding:5px 9px;background:var(--card);border:1px solid var(--line);border-radius:9px;color:var(--ink);font-size:16px}
+#v-money #ccBox .ccm{padding:8px 9px 7px;border:1px solid var(--line)!important;background:var(--tint0);border-radius:10px;margin:0;line-height:1.25}
+#v-money #ccBox .ccm .h{gap:4px;align-items:center}
+#v-money #ccBox .ccm .h b{font-size:calc(12px*var(--fz,1))}
+#v-money #ccBox .ccm .bal{font-size:calc(14px*var(--fz,1));white-space:nowrap}
+#v-money #ccBox .ccm .cc-edit-label{font-size:calc(10px*var(--fz,1));font-weight:400;color:var(--sub);margin-left:4px}
+#v-money #ccBox .ccm .g{margin-top:5px;gap:3px;grid-template-columns:repeat(4,minmax(0,1fr));font-size:calc(10px*var(--fz,1))}
+#v-money #ccBox .ccm .g span b{font-size:calc(12px*var(--fz,1));overflow-wrap:anywhere}
+#v-money .addrow{margin-top:7px;gap:6px}
+#v-money .addrow .btn{min-height:36px;padding:7px 8px;margin:0;font-size:calc(13px*var(--fz,1));line-height:1.3}
+#v-money #ccBox .cc-actions .btn{flex:1;min-height:36px;width:auto;font-size:calc(11px*var(--fz,1));padding:7px 4px;white-space:normal}
+#v-money #ccBox .cc-actions #ccAdd{flex:1.1}
+html[data-skin="matte"] body[data-tab="money"] nav{padding:6px 5px;bottom:calc(8px + env(safe-area-inset-bottom))}
+html[data-skin="matte"] body[data-tab="money"] nav .add{width:46px;height:46px;font-size:30px}
+html[data-skin="matte"] body[data-tab="money"] nav button{gap:3px;font-size:calc(11px*var(--fz,1))}
+html[data-skin="matte"] body[data-tab="money"] nav button svg{width:21px;height:21px}
+@media(max-width:360px){
+ #v-money #planBox .big,html[data-skin="matte"] #v-money #planBox .big{font-size:calc(27px*var(--fz,1))}
+ #v-money .plan-summary,html[data-skin="matte"] #v-money .plan-summary{font-size:calc(11px*var(--fz,1));gap:3px;grid-template-columns:minmax(0,1fr) auto 12px}
+ #v-money .plan-summary em{min-width:32px;font-size:calc(10px*var(--fz,1))}
+ #v-money #ccBox .ccm .g span b{font-size:calc(11px*var(--fz,1))}
+}
+
 </style>
 </head>
 <body>
@@ -2111,9 +2196,28 @@ function render(){moneyData();if(freezeClosedPlans())save();if(typeof applyTheme
   if(tab==='room'){renderRoom();return}
   if(tab==='money'){renderMoney();return}
   if(tab==='goals'){renderGoals();return}
-  if(tab==='home'){renderHome(st);drawMoneyCard();drawGoalCard()} else if(tab==='cal') renderCal(st); else renderList(st);
+  if(tab==='home'){renderHome(st);drawMoneyCard();drawGoalCard();fitHome()} else if(tab==='cal') renderCal(st); else renderList(st);
   refreshMonthArrows();
 }
+
+/* Fit dashboard between its header and actual fixed bottom navigation, keeping natural
+   content height for accessibility and unusually long amounts. No data is changed. */
+let homeFitFrame=0;
+function fitHome(){
+  if(tab!=='home')return;
+  cancelAnimationFrame(homeFitFrame);
+  homeFitFrame=requestAnimationFrame(()=>{
+    if(tab!=='home')return;
+    const home=$('v-home'),nav=document.querySelector('nav');
+    if(!home||!nav||home.classList.contains('hide'))return;
+    const top=home.getBoundingClientRect().top+(window.scrollY||0);
+    const room=Math.max(0,Math.floor(nav.getBoundingClientRect().top-top-11));
+    home.style.setProperty('--home-fit',room+'px');
+  });
+}
+window.addEventListener('resize',fitHome,{passive:true});
+window.visualViewport?.addEventListener('resize',fitHome,{passive:true});
+if(document.fonts?.ready)document.fonts.ready.then(fitHome).catch(()=>{});
 
 /* ---------- sheets ---------- */
 let openSheet=null;
@@ -2168,7 +2272,7 @@ document.body.addEventListener('click',e=>{
   const sh=t.closest('[data-shift]'); if(sh){shiftMonth(+sh.dataset.shift);return}
   const hp=t.closest('[data-histpage]');if(hp&&!hp.disabled){histPage+=Number(hp.dataset.histpage);renderHist();window.scrollTo(0,0);return}
   const go=t.closest('[data-go]'); if(go){tab=go.dataset.go;fromHist=false;selUid=null;if(tab==='hist'){viewYM=curYM();histPage=0}render();window.scrollTo(0,0);return}
-  if(t.closest('#moneyCard')){tab='money';render();window.scrollTo(0,0);return}
+  if(t.closest('#moneyCard')){tab='money';planOpenGroup=null;ccMonthSelected=null;render();window.scrollTo(0,0);return}
   if(t.closest('#goalCard')){tab='goals';goalSel=null;render();window.scrollTo(0,0);return}
   if(t.closest('#homeCard')){tab='room';selUid=null;render();window.scrollTo(0,0);return}
   const ym=t.closest('[data-ym]'); if(ym){viewYM=ym.dataset.ym;tab='home';fromHist=true;selDay=null;render();window.scrollTo(0,0);return}
@@ -2228,7 +2332,7 @@ function drawMoneyCard(){
   $('moneyCard').innerHTML=`${ico('wallet','hci')}<span class="t"><b>下月账单 · 信用卡</b><span class="muted">${
     c.total?`下个月要付 ${money(c.total)}`:'记录信用卡和下个月要付的'}</span></span><span class="muted">›</span>`;
 }
-let ccShow=new Set();
+let planOpenGroup=null,ccMonthSelected=null;
 function renderMoney(){
   moneyData();if(!planYM)planYM=nextYm(curYM());const P=PM();if(freezeClosedPlans())save();const c=planCalc(),l=ccLatest(),nm=planYM===nextYm(curYM());
   const row=i=>{const off=i.left!=null&&i.left<=0;return `<div class="pitw"><button class="pit${off?' offc':''}" data-pl="${i.id}"><div class="t"><div>${esc(i.name)}</div>${i.left!=null?`<div class="muted">${off?'已经付完':'还剩 '+i.left+' 期'}</div>`:''}</div><span class="a">${money(i.amt)}</span></button><button class="pdel" data-pdel="${i.id}">删除</button></div>`};
@@ -2242,20 +2346,21 @@ function renderMoney(){
       const det=k==='cc'&&extra&&its.length&&P.cc.on;
       const chk=det?(Math.abs(c.ccDet-c.cc)<.005?`<div class="ccchk ok">✓ 明细加起来 ${money(c.ccDet)}，跟信用卡账单一样</div>`
         :`<div class="ccchk bad">明细加起来 ${money(c.ccDet)}，${c.ccDet>c.cc?'比账单多':'比账单少'} ${money(Math.abs(c.ccDet-c.cc))}</div>`):'';
-      return `<div class="pgrp2"><span><i class="d" style="background:${col}"></i>${n}</span><span>${money(c.by[k])}<em>${pct(c.by[k]/T*100)}</em></span></div>${extra}${det?`<div class="ccdet">${its.map(row).join('')}</div>${chk}`:its.map(row).join('')}`}).join('')}
+      const expanded=planOpenGroup===k;
+      return `<button type="button" class="pgrp2 plan-summary" data-plgroup="${k}" aria-expanded="${expanded}"><span><i class="d" style="background:${col}"></i>${n}</span><span>${money(c.by[k])}<em>${pct(c.by[k]/T*100)}</em></span><span class="plan-chevron" aria-hidden="true">›</span></button>${expanded?`<div class="plan-detail">${extra}${det?`<div class="ccdet">${its.map(row).join('')}</div>${chk}`:its.map(row).join('')}${its.length?'<div class="swhint">← 向左滑可以删除</div>':''}</div>`:''}`}).join('')}
     ${!c.total&&!P.items.length?'<div class="muted" style="padding:10px 2px">还没有项目。可以加固定开销、SPayLater、信用卡、亲友周转。</div>':''}
-    ${P.items.length?'<div class="swhint">← 向左滑可以删除</div>':''}
     <div class="addrow"><button class="btn" id="plAdd">＋ 加一项</button></div>`;
   const L=ccSorted(),rev=L.slice().reverse(),mx=Math.max(1,...L.map(ccBal));
-  const chart=L.slice(-8).map((m,i,a)=>`<div class="${i===a.length-1?'now':''}"><i style="height:${Math.max(3,ccBal(m)/mx*62)}px"></i>${+m.ym.slice(5)}月</div>`).join('');
+  const chosen=rev.find(m=>m.ym===ccMonthSelected)||l;
+  ccMonthSelected=chosen?.ym||null;
+  const chart=L.slice(-8).map((m,i,a)=>`<button type="button" class="cc-chart-month ${i===a.length-1?'now':''} ${m.ym===ccMonthSelected?'selected':''}" data-ccpick="${m.ym}" aria-label="${ymZh(m.ym)}，余额 ${money(ccBal(m))}" aria-pressed="${m.ym===ccMonthSelected}"><i style="height:${Math.max(3,ccBal(m)/mx*31)}px"></i><span>${+m.ym.slice(5)}月</span></button>`).join('');
   $('ccBox').innerHTML=`<h3>信用卡记录<span class="sm">每个月的账单</span></h3>
-    ${l?`<div class="muted">最新余额（${ymZh(l.ym)}）</div><div class="big">${money(ccBal(l))}</div>
-    ${L.length>1?`<div class="muted" style="margin-top:10px">每个月的余额</div><div class="ccchart">${chart}</div>`:''}`:'<div class="muted">还没有记录。可以按「贴上文字导入」把之前记的贴进来。</div>'}
-    ${rev.filter((m,i)=>i<3||ccShow.has(m.ym)).map(m=>`<button class="ccm" data-cc="${m.ym}"><div class="h"><b>${ymZh(m.ym)}</b><span class="bal">${money(ccBal(m))}</span></div>
-      <div class="g"><span>上期<b>${fmt(m.prev)}</b></span><span>消费<b>${fmt(m.spend)}</b></span><span>总额<b>${fmt(ccTot(m))}</b></span><span>已还<b>${fmt(m.paid)}</b></span></div></button>`).join('')}
-    ${rev.length>3?`<div class="ccold"><div class="muted">更早的月份（点一下显示）</div><div class="ccchips">${rev.slice(3).map(m=>`<button class="${ccShow.has(m.ym)?'on':''}" data-ccshow="${m.ym}">${ccShow.has(m.ym)?'✓ ':''}${ymZh(m.ym)}</button>`).join('')}</div></div>`:''}
-    <div class="addrow"><button class="btn" id="ccAdd">＋ 新增月份</button></div>
-    <div class="addrow"><button class="btn ghost" id="ccPaste">贴上文字导入</button>${L.length?'<button class="btn ghost" id="ccCopy">复制成文字</button>':''}</div>`;
+    ${l?`<div class="cc-balance-line"><span class="muted">最新余额（${ymZh(l.ym)}）</span><div class="big">${money(ccBal(l))}</div></div>
+    ${L.length>1?`<div class="cc-trend-label">每个月的余额 · 点击切换月份</div><div class="ccchart">${chart}</div>`:''}
+    <div class="cc-select-row"><label for="ccRecordMonth">选择账单月份</label><select id="ccRecordMonth" aria-label="选择信用卡记录月份">${rev.map(m=>`<option value="${m.ym}" ${m.ym===ccMonthSelected?'selected':''}>${ymZh(m.ym)}</option>`).join('')}</select></div>
+    <button type="button" class="ccm" data-cc="${chosen.ym}"><div class="h"><b>${ymZh(chosen.ym)}<span class="cc-edit-label">修改 ›</span></b><span class="bal">${money(ccBal(chosen))}</span></div>
+    <div class="g"><span>上期<b>${fmt(chosen.prev)}</b></span><span>消费<b>${fmt(chosen.spend)}</b></span><span>总额<b>${fmt(ccTot(chosen))}</b></span><span>已还<b>${fmt(chosen.paid)}</b></span></div></button>`:'<div class="muted">还没有记录。可以按「贴上文字导入」把之前记的贴进来。</div>'}
+    <div class="addrow cc-actions"><button class="btn" id="ccAdd">＋ 新增月份</button><button class="btn ghost" id="ccPaste">文字导入</button>${L.length?'<button class="btn ghost" id="ccCopy">复制文字</button>':''}</div>`;
 }
 let ccEdit=null,plEdit=null,plKind='fixed';
 function nextYm(ym){const[y,m]=ym.split('-').map(Number);const d=new Date(y,m,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)}
@@ -2284,7 +2389,7 @@ $('ccSave').onclick=()=>{
   if(ym!==ccEdit&&S.cc.some(x=>x.ym===ym)){sfx('error');toast(ymZh(ym)+' 已经有了');return}
   freezeClosedPlans();const old=ccEdit?S.cc.find(x=>x.ym===ccEdit):null;
   if(old)Object.assign(old,rec);else S.cc.push(rec);
-  ccChain();save();hide();sfx('coin');toast('已保存');render();
+  ccMonthSelected=rec.ym;ccChain();save();hide();sfx('coin');toast('已保存');render();
 };
 $('ccDel').onclick=async()=>{if(!await ask('删除 '+ymZh(ccEdit)+' 的信用卡记录？','删除'))return;freezeClosedPlans();S.cc=S.cc.filter(x=>x.ym!==ccEdit);ccChain();save();hide();sfx('del');render()};
 function parseCC(txt){
@@ -2295,9 +2400,10 @@ function parseCC(txt){
     if([prev,spend,paid].some(isNaN))continue;out.push({ym:m[2]+'-'+pad(mi+1),prev,spend,paid})}
   return out;
 }
+$('ccBox').addEventListener('change',e=>{if(e.target.id==='ccRecordMonth'){ccMonthSelected=e.target.value;sfx('flip');renderMoney()}});
 $('ccBox').addEventListener('click',async e=>{
   const c=e.target.closest('[data-cc]');if(c){ccOpen(c.dataset.cc);return}
-  const cs=e.target.closest('[data-ccshow]');if(cs){const k=cs.dataset.ccshow;ccShow.has(k)?ccShow.delete(k):ccShow.add(k);render();return}
+  const cs=e.target.closest('[data-ccpick]');if(cs){ccMonthSelected=cs.dataset.ccpick;renderMoney();return}
   if(e.target.closest('#ccAdd')){ccOpen();return}
   if(e.target.closest('#ccCopy')){const t=ccSorted().map(m=>`*${ymEn(m.ym)}*\nPrevious Bill: ${S.cur} ${fmt(m.prev)}\nSpend: ${S.cur} ${fmt(m.spend)}\nTotal: ${S.cur} ${fmt(ccTot(m))}\nPaid: ${S.cur} ${fmt(m.paid)}\nBalance credit card ${S.cur} ${fmt(ccBal(m))}`).join('\n\n');
     try{await navigator.clipboard.writeText(t);toast('已复制，可以贴到备忘录或 WhatsApp')}catch(_){toast('这里不能复制')}return}
@@ -2349,9 +2455,10 @@ $('planBox').addEventListener('touchend',()=>{if(!swEl)return;const w=swEl;swEl=
 $('planBox').addEventListener('click',e=>{const w=e.target.closest('.pitw');if(w&&w.dataset.swiped){e.stopImmediatePropagation();e.preventDefault();return}
   if(swOpen&&!e.target.closest('.pdel')){const was=swOpen;swClose();if(w===was){e.stopImmediatePropagation();e.preventDefault()}}},true);
 $('planBox').addEventListener('click',async e=>{
+  const grp=e.target.closest('[data-plgroup]');if(grp){const k=grp.dataset.plgroup;planOpenGroup=planOpenGroup===k?null:k;renderMoney();return}
   const p=e.target.closest('[data-pl]');if(p){plOpen(p.dataset.pl);return}
   if(e.target.closest('#plAdd')){plOpen();return}
-  const pm=e.target.closest('[data-pm]');if(pm){const[y,m]=planYM.split('-').map(Number);const d=new Date(y,m-1+(+pm.dataset.pm),1);planYM=d.getFullYear()+'-'+pad(d.getMonth()+1);render();return}
+  const pm=e.target.closest('[data-pm]');if(pm){const[y,m]=planYM.split('-').map(Number);const d=new Date(y,m-1+(+pm.dataset.pm),1);planYM=d.getFullYear()+'-'+pad(d.getMonth()+1);planOpenGroup=null;render();return}
   const pd=e.target.closest('[data-pdel]');if(pd){swOpen=null;const P=PM(),ix=P.items.findIndex(x=>x.id===pd.dataset.pdel);if(ix<0)return;const it=P.items.splice(ix,1)[0],ym=planYM;
     save();sfx('del');render();toastUndo('已删除「'+it.name+'」',()=>{PM(ym).items.splice(ix,0,it);save();render()});return}
   if(e.target.closest('#plCarry')){const co=carryFrom(planYM);co.list.forEach((i,n)=>PM().items.push(Object.assign({id:'p'+Date.now()+n},i)));save();sfx('coin');toast('已带入 '+co.list.length+' 项');render()}
@@ -2824,7 +2931,7 @@ const SFXMAP=[
   ['#addBtn,[data-edit],#openSet,#editBudget,#addForDay,#exportBtn,#importBtn','open'],
   ['[data-close],#mask','close'],
   ['[data-go],#homeCard,#moneyCard,#goalCard,[data-gopen],#gBack,[data-ym],#backHist','nav'],
-  ['[data-cc],#ccAdd,[data-pl],#plAdd,#salBtn,[data-k],#ccSave,#plSave,#ccDel,#plDel,#ccPaste,#ccCopy,#plCarry,[data-pm],[data-q]','tap'],
+  ['[data-cc],[data-ccpick],[data-plgroup],#ccAdd,[data-pl],#plAdd,#salBtn,[data-k],#ccSave,#plSave,#ccDel,#plDel,#ccPaste,#ccCopy,#plCarry,[data-pm],[data-q]','tap'],
   ['[data-shift]','flip'],
   ['[data-day]','day'],
   ['[data-rcat],[data-f],[data-c],[data-rm]','tick'],
