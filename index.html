@@ -1045,6 +1045,59 @@ html[data-skin="matte"] .stat .ic{pointer-events:none}
 
 html[data-skin="matte"] #goalCard .sv.hci[data-illustration]{background:var(--sprite) 100% 100%/300% 200% no-repeat!important;border:0!important;border-radius:0!important;padding:0!important;width:59px!important;height:59px!important}
 html[data-skin="matte"] #moneyCard .sv.hci[data-illustration]{background:var(--sprite) 50% 0/300% 200% no-repeat!important;border:0!important;border-radius:0!important;padding:0!important;width:59px!important;height:59px!important}
+/* Detail page: two-column budget summary and date-led transaction ledger. */
+#v-list #donutBox{padding:16px 14px}
+#donutBox .budget-split{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);align-items:start;gap:12px}
+#donutBox .donut-side{min-width:0;align-self:center;text-align:center}
+#donutBox .donut{width:min(100%,154px);height:auto;aspect-ratio:1;margin:0 auto}
+#donutBox .donut .dc{gap:2px}
+#donutBox .donut .dc b{font-size:calc(25px*var(--fz,1));font-variant-numeric:tabular-nums}
+#donutBox .donut .dc small{font-size:calc(11px*var(--fz,1))}
+#donutBox .budget-amounts{margin:5px auto 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#donutBox .budget-amounts b{display:block;font-size:calc(14px*var(--fz,1));line-height:1.25}
+#donutBox .budget-amounts small{color:var(--sub);font-size:calc(11px*var(--fz,1))}
+#donutBox .dleg{min-width:0;max-height:260px;overflow-y:auto;scrollbar-width:thin;padding-right:2px;overscroll-behavior-y:contain}
+#donutBox .dleg button,#donutBox .dleg .drow{position:relative;display:grid;grid-template-columns:9px minmax(0,1fr);gap:3px 6px;align-items:start;width:100%;padding:7px 5px;border-bottom:1px solid var(--line)!important;border-radius:6px;text-align:left;font-size:calc(12px*var(--fz,1))}
+#donutBox .dleg button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+#donutBox .dleg button[aria-pressed="true"]{background:var(--tint0);box-shadow:inset 0 0 0 1px var(--tint3)}
+#donutBox .dleg i{width:9px;height:9px;border-radius:50%;margin-top:5px}
+#donutBox .dleg .n{display:flex;align-items:baseline;justify-content:space-between;gap:4px;font-weight:600;overflow-wrap:anywhere;line-height:1.25}
+#donutBox .dleg .arrow{font-size:17px;line-height:.9;color:var(--sub);flex:none}
+#donutBox .dleg .leg-numbers{grid-column:2;display:flex;justify-content:space-between;align-items:baseline;gap:2px 5px;flex-wrap:wrap}
+#donutBox .dleg .v{font-weight:700;font-size:calc(12px*var(--fz,1));overflow-wrap:anywhere}
+#donutBox .dleg .p{font-size:calc(10px*var(--fz,1));white-space:nowrap}
+#donutBox .dleg .drow{border-bottom:0!important}
+#donutBox .legend-empty{color:var(--sub);font-size:calc(12px*var(--fz,1));line-height:1.5;padding:7px 5px 2px}
+#donutBox .leg-hint{color:var(--sub);font-size:calc(11px*var(--fz,1));margin:0 0 3px 5px}
+#v-list #filterChips{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 2px 7px;margin-bottom:4px;overflow:visible}
+#v-list #filterChips.hide{display:none}
+#v-list .list-title{font-weight:800;font-size:calc(16px*var(--fz,1));overflow-wrap:anywhere}
+#v-list .list-summary{margin-top:2px;font-size:calc(12px*var(--fz,1));color:var(--sub);font-variant-numeric:tabular-nums}
+#v-list .list-reset{flex:none;padding:6px 11px;font-size:calc(12px*var(--fz,1));white-space:nowrap}
+#v-list .ledger-day.card{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;padding:12px 11px;margin-bottom:10px}
+#v-list .ledger-date{align-self:stretch;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 4px 4px 0;border-right:1px dashed var(--line);color:var(--sub);font-size:calc(11px*var(--fz,1));font-variant-numeric:tabular-nums}
+#v-list .ledger-date b{color:var(--ink);font-size:calc(25px*var(--fz,1));line-height:1.15;font-family:"Nunito",sans-serif;font-weight:800}
+#v-list .ledger-date .ledger-year{font-size:calc(10px*var(--fz,1))}
+#v-list .ledger-entries{min-width:0}
+#v-list .ledger-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px;width:100%;text-align:left;padding:8px 0;border-bottom:1px solid var(--line);font-size:calc(14px*var(--fz,1))}
+#v-list .ledger-entry:first-of-type{padding-top:3px}
+#v-list .ledger-entry:last-child{border-bottom:0;padding-bottom:3px}
+#v-list .ledger-entry:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+#v-list .ledger-info{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+#v-list .ledger-note{font-weight:600;line-height:1.35;overflow-wrap:anywhere;min-width:0}
+#v-list .ledger-cat{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 6px;border-radius:6px;background:var(--tint0);color:var(--sub);font-size:calc(11px*var(--fz,1));line-height:1.35;overflow-wrap:anywhere}
+#v-list .ledger-cat .ci,#v-list .ledger-cat .sv{width:13px!important;height:13px!important;padding:0!important;flex:none}
+#v-list .ledger-cat .ce{font-size:12px;flex:none}
+#v-list .ledger-amount{font-weight:700;font-size:calc(13px*var(--fz,1));font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.45}
+#v-list .ledger-total{display:flex;justify-content:flex-end;gap:5px;color:var(--sub);font-size:calc(11px*var(--fz,1));padding:5px 0 0;margin:4px 0 0;border-top:1px dashed var(--line);font-variant-numeric:tabular-nums}
+#v-list .ledger-total b{color:var(--ink)}
+#v-list .search-result-title{margin:4px 2px 10px}
+@media(max-width:360px){
+  #donutBox .budget-split{gap:8px;grid-template-columns:minmax(0,40%) minmax(0,1fr)}
+  #donutBox .donut .dc b{font-size:calc(22px*var(--fz,1))}
+  #v-list .ledger-day.card{grid-template-columns:44px minmax(0,1fr);gap:7px;padding:10px 9px}
+  #v-list .ledger-entry{gap:5px}
+}
 </style>
 </head>
 <body>
@@ -1434,16 +1487,30 @@ function renderCal(st){
   } else $('dayBox').innerHTML='<div class="empty">点日历上的日期，看那天花了什么</div>';
 }
 
-const DPAL=['#0B4EA2','#2F8FE8','#14A098','#F2A93B','#E5484D','#8E5CD9','#58B368','#E86F9A','#7A8699','#C99A2E'];
+const DPAL=['#147457','#E18BAE','#82AA91','#D4AB65','#B16F87','#6DA4AD','#B3AC70','#D69B79','#8E91B3','#697B6B'];
 function drawDonut(st){
   const cats=Object.entries(st.byCat).sort((a,b)=>b[1]-a[1]),B=st.budget||0,base=Math.max(B,st.spent)||1,R=15.9155,C=100;
   let off=0;const segs=cats.map(([id,v],i)=>{const len=v/base*C,seg=`<circle r="${R}" cx="21" cy="21" fill="none" stroke="${DPAL[i%DPAL.length]}" stroke-width="5.2" stroke-dasharray="${Math.max(0,len-.4)} ${C}" stroke-dashoffset="${-off}"/>`;off+=len;return seg}).join('');
   const usedP=B?st.spent/B*100:0,over=B&&st.spent>B;
-  $('donutBox').innerHTML=`<h3 style="margin:0 0 10px">预算用在哪里</h3>
-   <div class="donut"><svg viewBox="0 0 42 42"><circle r="${R}" cx="21" cy="21" fill="none" style="stroke:var(--track)" stroke-width="5.2"/><g transform="rotate(-90 21 21)">${segs}</g></svg>
-    <div class="dc"><small>${B?(over?'超出预算':'已用预算'):'已花'}</small><b style="color:${over?'var(--red)':'inherit'}">${B?Math.round(usedP)+'%':money(st.spent)}</b><small>${money(st.spent)} / ${money(B)}</small></div></div>
-   ${cats.length?`<div class="dleg">${cats.map(([id,v],i)=>{const c=catOf(id);return `<button data-f="${id}"><i style="background:${DPAL[i%DPAL.length]}"></i><span class="n">${catIc(c)} ${esc(c.name)}</span><span class="v">${money(v)}</span><span class="p">${B?(v/B*100).toFixed(1):(v/st.spent*100).toFixed(1)}%</span></button>`}).join('')}
-     ${B&&!over?`<div class="drow"><i style="background:var(--track)"></i><span class="n">还没用</span><span class="v">${money(B-st.spent)}</span><span class="p">${(100-usedP).toFixed(1)}%</span></div>`:''}</div>`:''}`;
+  const rows=cats.map(([id,v],i)=>{const c=catOf(id);return `<button type="button" data-f="${esc(id)}" aria-pressed="${filter===id}" aria-controls="listBox"><i style="background:${DPAL[i%DPAL.length]}"></i><span class="n"><span>${esc(c.name)}</span><span class="arrow" aria-hidden="true">›</span></span><span class="leg-numbers"><span class="v">${money(v)}</span><span class="p">${(B?v/B*100:st.spent?v/st.spent*100:0).toFixed(1)}%</span></span></button>`}).join('');
+  const remaining=B&&!over?`<div class="drow"><i style="background:var(--track)"></i><span class="n">还没用</span><span class="leg-numbers"><span class="v">${money(B-st.spent)}</span><span class="p">${(100-usedP).toFixed(1)}%</span></span></div>`:'';
+  $('donutBox').innerHTML=`<h3 style="margin:0 0 12px">预算用在哪里</h3>
+    <div class="budget-split"><div class="donut-side">
+      <div class="donut"><svg viewBox="0 0 42 42" aria-hidden="true"><circle r="${R}" cx="21" cy="21" fill="none" style="stroke:var(--track)" stroke-width="5.2"/><g transform="rotate(-90 21 21)">${segs}</g></svg>
+        <div class="dc"><small>${B?(over?'超出预算':'已用预算'):'已花'}</small><b style="color:${over?'var(--red)':'inherit'}">${B?Math.round(usedP)+'%':fmt(st.spent)}</b></div></div>
+      <div class="budget-amounts"><b>${money(st.spent)}</b><small>预算 ${money(B)}</small></div>
+    </div><div class="legend-side">${cats.length?'<div class="leg-hint">点击分类查看明细</div>':''}<div class="dleg">${rows}${remaining}</div>${cats.length?'':'<div class="legend-empty">暂时没有消费分类</div>'}</div></div>`;
+}
+function ledgerItemHTML(e){
+  const c=catOf(e.cat);
+  return `<button type="button" class="ledger-entry" data-edit="${esc(e.id)}"><span class="ledger-info"><span class="ledger-note">${esc(e.note||c.name)}</span><span class="ledger-cat">${catIc(c)} ${esc(c.name)}</span></span><span class="ledger-amount">-${money(e.amount)}</span></button>`;
+}
+function ledgerGroupsHTML(list,showYear){
+  const groups={};list.forEach(e=>(groups[e.date]=groups[e.date]||[]).push(e));
+  return Object.keys(groups).map(d=>{
+    const entries=groups[d],date=new Date(d+'T00:00'),total=entries.reduce((a,e)=>a+e.amount,0);
+    return `<div class="ledger-day card"><div class="ledger-date" aria-label="${esc(d)} ${fmtDay(d)}">${showYear?`<span class="ledger-year">${d.slice(0,4)}</span>`:''}<span>${date.getMonth()+1}月</span><b>${pad(date.getDate())}</b><span>周${WD[date.getDay()]}</span></div><div class="ledger-entries">${entries.map(ledgerItemHTML).join('')}${entries.length>1?`<div class="ledger-total"><span>合计</span><b>${money(total)}</b></div>`:''}</div></div>`;
+  }).join('');
 }
 let qStr='';
 function renderList(st){
@@ -1453,23 +1520,16 @@ function renderList(st){
     const hits=S.expenses.filter(e=>{const c=catOf(e.cat);return (e.note||'').toLowerCase().includes(q)||c.name.toLowerCase().includes(q)||String(e.amount).startsWith(q.replace(/^rm\s*/,''))})
       .sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
     if(!hits.length){$('listBox').innerHTML='<div class="card empty">找不到相关的记录</div>';return}
-    const g={};hits.forEach(e=>(g[e.date]=g[e.date]||[]).push(e));
-    $('listBox').innerHTML=`<div class="muted" style="margin:4px 4px 0">找到 ${hits.length} 笔 · ${money(hits.reduce((a,e)=>a+e.amount,0))}</div>`+
-      Object.keys(g).map(d=>`<div class="day-head"><span>${d.slice(0,4)}年 ${fmtDay(d)}</span><span>${money(g[d].reduce((a,e)=>a+e.amount,0))}</span></div><div class="card" style="padding:4px 16px">${g[d].map(e=>itemHTML(e,false)).join('')}</div>`).join('');
+    $('listBox').innerHTML=`<div class="search-result-title"><div class="list-title">搜索结果</div><div class="list-summary">找到 ${hits.length} 笔 · ${money(hits.reduce((a,e)=>a+e.amount,0))}</div></div>`+ledgerGroupsHTML(hits,true);
     return;
   }
-  drawDonut(st);
   const used=[...new Set(st.exps.map(e=>e.cat))];
   if(filter!=='all'&&!used.includes(filter)) filter='all';
-  $('filterChips').innerHTML=`<button class="chip ${filter==='all'?'on':''}" data-f="all">全部</button>`+
-    used.map(id=>{const c=catOf(id);return `<button class="chip ${filter===id?'on':''}" data-f="${id}">${catIc(c)} ${esc(c.name)}</button>`}).join('');
+  drawDonut(st);
   const list=st.exps.filter(e=>filter==='all'||e.cat===filter).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
-  if(!list.length){$('listBox').innerHTML='<div class="card empty">这个月还没有记录</div>';return}
-  const groups={}; list.forEach(e=>(groups[e.date]=groups[e.date]||[]).push(e));
   const total=list.reduce((a,e)=>a+e.amount,0);
-  $('listBox').innerHTML=`<div class="muted" style="margin:4px 4px 0">共 ${list.length} 笔 · ${money(total)}</div>`+
-    Object.keys(groups).map(d=>{const g=groups[d];const t=g.reduce((a,e)=>a+e.amount,0);
-      return `<div class="day-head"><span>${fmtDay(d)}</span><span>${money(t)}</span></div><div class="card" style="padding:4px 16px">${g.map(e=>itemHTML(e,false)).join('')}</div>`}).join('');
+  $('filterChips').innerHTML=`<div><div class="list-title">${filter==='all'?'全部明细':esc(catOf(filter).name)+'明细'}</div><div class="list-summary">共 ${list.length} 笔 · ${money(total)}</div></div>${filter==='all'?'':`<button type="button" class="chip list-reset" data-f="all">查看全部</button>`}`;
+  $('listBox').innerHTML=list.length?ledgerGroupsHTML(list,false):'<div class="card empty">这个月还没有记录</div>';
 }
 
 function monthsList(){
@@ -2011,7 +2071,7 @@ document.body.addEventListener('click',e=>{
   const ym=t.closest('[data-ym]'); if(ym){viewYM=ym.dataset.ym;tab='home';fromHist=true;selDay=null;render();window.scrollTo(0,0);return}
   if(t.closest('#backHist')){tab='hist';fromHist=false;render();window.scrollTo(0,0);return}
   const day=t.closest('[data-day]'); if(day){selDay=+day.dataset.day;render();return}
-  const f=t.closest('[data-f]'); if(f){filter=f.dataset.f;render();return}
+  const f=t.closest('[data-f]'); if(f){filter=filter===f.dataset.f?'all':f.dataset.f;render();return}
   // room
   const kb=t.closest('[data-kidbtn]'); if(kb){kb.dataset.kidbtn==='baby'?nextGen():renameKid();return}
   const op=t.closest('[data-opt]'); if(op){const[a,b]=op.dataset.opt.split('|');choose(a,b,op);return}
