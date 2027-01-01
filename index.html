@@ -1793,12 +1793,12 @@ function renderMoney(){
     ${!c.total&&!P.items.length?'<div class="muted" style="padding:10px 2px">还没有项目。可以加固定开销、SPayLater、信用卡、亲友周转。</div>':''}
     ${P.items.length?'<div class="swhint">← 向左滑可以删除</div>':''}
     <div class="addrow"><button class="btn" id="plAdd">＋ 加一项</button></div>`;
-  const L=ccSorted(),rev=L.slice().reverse(),mx=Math.max(1,...L.map(ccBal));
-  const chart=L.slice(-8).map((m,i,a)=>`<div class="${i===a.length-1?'now':''}"><i style="height:${Math.max(3,ccBal(m)/mx*62)}px"></i>${+m.ym.slice(5)}月</div>`).join('');
+  const L=ccSorted(),rev=L.slice().reverse(),mx=Math.max(1,...L.map(ccTot));
+  const chart=L.slice(-8).map((m,i,a)=>`<div class="${i===a.length-1?'now':''}"><i style="height:${Math.max(3,ccTot(m)/mx*62)}px"></i>${+m.ym.slice(5)}月</div>`).join('');
   $('ccBox').innerHTML=`<h3>信用卡记录<span class="sm">每个月的账单</span></h3>
-    ${l?`<div class="muted">最新余额（${ymZh(l.ym)}）</div><div class="big">${money(ccBal(l))}</div>
-    ${L.length>1?`<div class="muted" style="margin-top:10px">每个月的余额</div><div class="ccchart">${chart}</div>`:''}`:'<div class="muted">还没有记录。可以按「贴上文字导入」把之前记的贴进来。</div>'}
-    ${rev.filter((m,i)=>i<3||ccShow.has(m.ym)).map(m=>`<button class="ccm" data-cc="${m.ym}"><div class="h"><b>${ymZh(m.ym)}</b><span class="bal">${money(ccBal(m))}</span></div>
+    ${l?`<div class="muted">最新账单总额（${ymZh(l.ym)}）</div><div class="big">${money(ccTot(l))}</div>
+    ${L.length>1?`<div class="muted" style="margin-top:10px">每个月的账单总额</div><div class="ccchart">${chart}</div>`:''}`:'<div class="muted">还没有记录。可以按「贴上文字导入」把之前记的贴进来。</div>'}
+    ${rev.filter((m,i)=>i<3||ccShow.has(m.ym)).map(m=>`<button class="ccm" data-cc="${m.ym}"><div class="h"><b>${ymZh(m.ym)}</b><span class="bal">${money(ccTot(m))}</span></div>
       <div class="g"><span>上期<b>${fmt(m.prev)}</b></span><span>消费<b>${fmt(m.spend)}</b></span><span>总额<b>${fmt(ccTot(m))}</b></span><span>已还<b>${fmt(m.paid)}</b></span></div></button>`).join('')}
     ${rev.length>3?`<div class="ccold"><div class="muted">更早的月份（点一下显示）</div><div class="ccchips">${rev.slice(3).map(m=>`<button class="${ccShow.has(m.ym)?'on':''}" data-ccshow="${m.ym}">${ccShow.has(m.ym)?'✓ ':''}${ymZh(m.ym)}</button>`).join('')}</div></div>`:''}
     <div class="addrow"><button class="btn" id="ccAdd">＋ 新增月份</button></div>
