@@ -1758,14 +1758,17 @@ const ccTot=m=>Math.round((m.prev+m.spend)*100)/100, ccBal=m=>Math.round((m.prev
 const ymZh=ym=>ym.slice(0,4)+'年'+(+ym.slice(5))+'月';
 const ymEn=ym=>MON[+ym.slice(5)-1]+' '+ym.slice(0,4);
 function ccLatest(){const l=ccSorted();return l[l.length-1]||null}
-function ccPlanAmt(ym){const p=PM(ym).cc;if(p.amt!=null)return p.amt;const l=ccLatest();return l?Math.max(0,ccBal(l)):0}
+// A monthly plan records its preceding statement total, independently of repayments.
+function ccPlanRecord(ym){ym=ym||planYM||nextYm(curYM());const prior=ccSorted().filter(m=>m.ym<ym);return prior[prior.length-1]||null}
+function ccPlanAuto(ym){ym=ym||planYM||nextYm(curYM());const l=ccPlanRecord(ym);return l?(nextYm(l.ym)===ym?ccTot(l):Math.max(0,ccBal(l))):0}
+function ccPlanAmt(ym){const p=PM(ym).cc;return p.amt!=null?p.amt:ccPlanAuto(ym)}
 const PK=[['fixed','🏠','固定开销','#2F8FE8','例如房租、电话费、保险'],['spl','🛍️','SPayLater','#F2A93B','例如分期付款'],['cc','💳','信用卡','#0B4EA2','例如另一张卡'],['friend','🤝','亲友周转','#14A098','跟家人朋友借的']];
 function planCalc(ym){
   moneyData();const P=PM(ym);
   const items=P.items.filter(i=>i.left==null||i.left>0),by={};
   PK.forEach(([k])=>by[k]=items.filter(i=>i.kind===k).reduce((a,i)=>a+i.amt,0));
   // credit-card items are the breakdown of the card balance: count the balance once, not twice
-  const ccDet=by.cc,cc=P.cc.on&&ccLatest()?ccPlanAmt(ym):0;if(cc)by.cc=cc;
+  const ccDet=by.cc,hasCC=P.cc.on&&(P.cc.amt!=null||ccPlanRecord(ym)),cc=hasCC?ccPlanAmt(ym):0;if(hasCC)by.cc=cc;
   const total=PK.reduce((a,[k])=>a+by[k],0);
   return {by,cc,ccDet,total};
 }
@@ -1779,7 +1782,7 @@ let ccShow=new Set();
 function renderMoney(){
   moneyData();if(!planYM)planYM=nextYm(curYM());const P=PM(),c=planCalc(),l=ccLatest(),co=carryFrom(planYM),nm=planYM===nextYm(curYM());
   const row=i=>{const off=i.left!=null&&i.left<=0;return `<div class="pitw"><button class="pit${off?' offc':''}" data-pl="${i.id}"><div class="t"><div>${esc(i.name)}</div>${i.left!=null?`<div class="muted">${off?'已经付完':'还剩 '+i.left+' 期'}</div>`:''}</div><span class="a">${money(i.amt)}</span></button><button class="pdel" data-pdel="${i.id}">删除</button></div>`};
-  const ccRow=l?`<button class="pit${P.cc.on?'':' offc'}" data-pl="cc"><div class="t"><div>信用卡余额</div><div class="muted">${P.cc.on?(P.cc.amt==null?'账单记录（'+ymZh(l.ym)+'）':'自己填的金额'):'没有算进去'}</div></div><span class="a">${money(P.cc.amt==null?ccTot(l):ccPlanAmt())}</span></button>`:'';
+  const record=ccPlanRecord(planYM),ccRow=(record||P.cc.amt!=null)?`<button class="pit${P.cc.on?'':' offc'}" data-pl="cc"><div class="t"><div>信用卡账单</div><div class="muted">${P.cc.on?(P.cc.amt==null?(nextYm(record.ym)===planYM?'账单记录（':'参考余额（')+ymZh(record.ym)+'）':'自己填的金额'):'没有算进去'}</div></div><span class="a">${money(ccPlanAmt())}</span></button>`:'';
   const T=c.total||1;
   $('planBox').innerHTML=`<div class="row" style="align-items:center"><h3 style="margin:0">${nm?'下个月':ymZh(planYM)}要付</h3>
       <div class="mnav" style="margin:0;gap:10px"><button data-pm="-1">‹</button><span style="font-size:calc(15px*var(--fz,1))">${ymZh(planYM)}</span><button data-pm="1">›</button></div></div>
@@ -1787,18 +1790,18 @@ function renderMoney(){
     ${c.total?`<div class="pbar">${PK.map(([k,,,col])=>`<i style="width:${c.by[k]/T*100}%;background:${col}"></i>`).join('')}</div>`:''}
     ${PK.map(([k,e,n,col])=>{const its=P.items.filter(i=>i.kind===k);const extra=k==='cc'?ccRow:'';if(!extra&&!its.length)return '';
       const det=k==='cc'&&extra&&its.length;
-      const chk=det?(Math.abs(c.ccDet-c.cc)<.005?`<div class="ccchk ok">✓ 明细加起来 ${money(c.ccDet)}，跟信用卡余额一样</div>`
-        :`<div class="ccchk bad">明细加起来 ${money(c.ccDet)}，${c.ccDet>c.cc?'比余额多':'比余额少'} ${money(Math.abs(c.ccDet-c.cc))}</div>`):'';
+      const chk=det?(Math.abs(c.ccDet-c.cc)<.005?`<div class="ccchk ok">✓ 明细加起来 ${money(c.ccDet)}，跟信用卡账单一样</div>`
+        :`<div class="ccchk bad">明细加起来 ${money(c.ccDet)}，${c.ccDet>c.cc?'比账单多':'比账单少'} ${money(Math.abs(c.ccDet-c.cc))}</div>`):'';
       return `<div class="pgrp2"><span><i class="d" style="background:${col}"></i>${n}</span><span>${money(c.by[k])}<em>${pct(c.by[k]/T*100)}</em></span></div>${extra}${det?`<div class="ccdet">${its.map(row).join('')}</div>${chk}`:its.map(row).join('')}`}).join('')}
     ${!c.total&&!P.items.length?'<div class="muted" style="padding:10px 2px">还没有项目。可以加固定开销、SPayLater、信用卡、亲友周转。</div>':''}
     ${P.items.length?'<div class="swhint">← 向左滑可以删除</div>':''}
     <div class="addrow"><button class="btn" id="plAdd">＋ 加一项</button></div>`;
-  const L=ccSorted(),rev=L.slice().reverse(),mx=Math.max(1,...L.map(ccTot));
-  const chart=L.slice(-8).map((m,i,a)=>`<div class="${i===a.length-1?'now':''}"><i style="height:${Math.max(3,ccTot(m)/mx*62)}px"></i>${+m.ym.slice(5)}月</div>`).join('');
+  const L=ccSorted(),rev=L.slice().reverse(),mx=Math.max(1,...L.map(ccBal));
+  const chart=L.slice(-8).map((m,i,a)=>`<div class="${i===a.length-1?'now':''}"><i style="height:${Math.max(3,ccBal(m)/mx*62)}px"></i>${+m.ym.slice(5)}月</div>`).join('');
   $('ccBox').innerHTML=`<h3>信用卡记录<span class="sm">每个月的账单</span></h3>
-    ${l?`<div class="muted">最新账单总额（${ymZh(l.ym)}）</div><div class="big">${money(ccTot(l))}</div>
-    ${L.length>1?`<div class="muted" style="margin-top:10px">每个月的账单总额</div><div class="ccchart">${chart}</div>`:''}`:'<div class="muted">还没有记录。可以按「贴上文字导入」把之前记的贴进来。</div>'}
-    ${rev.filter((m,i)=>i<3||ccShow.has(m.ym)).map(m=>`<button class="ccm" data-cc="${m.ym}"><div class="h"><b>${ymZh(m.ym)}</b><span class="bal">${money(ccTot(m))}</span></div>
+    ${l?`<div class="muted">最新余额（${ymZh(l.ym)}）</div><div class="big">${money(ccBal(l))}</div>
+    ${L.length>1?`<div class="muted" style="margin-top:10px">每个月的余额</div><div class="ccchart">${chart}</div>`:''}`:'<div class="muted">还没有记录。可以按「贴上文字导入」把之前记的贴进来。</div>'}
+    ${rev.filter((m,i)=>i<3||ccShow.has(m.ym)).map(m=>`<button class="ccm" data-cc="${m.ym}"><div class="h"><b>${ymZh(m.ym)}</b><span class="bal">${money(ccBal(m))}</span></div>
       <div class="g"><span>上期<b>${fmt(m.prev)}</b></span><span>消费<b>${fmt(m.spend)}</b></span><span>总额<b>${fmt(ccTot(m))}</b></span><span>已还<b>${fmt(m.paid)}</b></span></div></button>`).join('')}
     ${rev.length>3?`<div class="ccold"><div class="muted">更早的月份（点一下显示）</div><div class="ccchips">${rev.slice(3).map(m=>`<button class="${ccShow.has(m.ym)?'on':''}" data-ccshow="${m.ym}">${ccShow.has(m.ym)?'✓ ':''}${ymZh(m.ym)}</button>`).join('')}</div></div>`:''}
     <div class="addrow"><button class="btn" id="ccAdd">＋ 新增月份</button></div>
@@ -1858,8 +1861,8 @@ $('ccBox').addEventListener('click',async e=>{
 });
 function plOpen(id){
   moneyData();
-  if(id==='cc'){const l=ccLatest();const p=PM().cc;
-    ask(`信用卡下个月要付多少？<br><span class="muted" style="font-size:calc(13px*var(--fz,1))">留空 = 用最新余额 ${money(l?Math.max(0,ccBal(l)):0)}；填 0 = 不算进去</span>`,'好',''
+  if(id==='cc'){const p=PM().cc;
+    ask(`信用卡账单记录多少？<br><span class="muted" style="font-size:calc(13px*var(--fz,1))">留空 = 自动金额 ${money(ccPlanAuto())}；填 0 = 不算进去</span>`,'好',''
       ,p.on?(p.amt==null?'':String(p.amt)):'0').then(v=>{if(v===false||v==null)return;v=String(v).trim();
       if(v===''){p.on=true;p.amt=null}else{const n=num(v);if(isNaN(n)||n<0){toast('请输入金额');return}if(n===0){p.on=false;p.amt=null}else{p.on=true;p.amt=n}}
       save();render()});return}
@@ -2040,8 +2043,8 @@ function buildXlsx(yms,mode){moneyData();goalsData();yms=(yms||exportMonths()).s
    ['明细',[['日期','分类','备注','金额'],...ex.map(e=>[e.date,catOf(e.cat).name,e.note||'',e.amount])],[13,12,28,12]],
    ['每月汇总',[['月份','预算','已花','剩余'],...[...YS].filter(ym=>ym<=curYM()).sort().map(ym=>{const t=stats(ym);return [ym,t.budget,Math.round(t.spent*100)/100,Math.round(t.remaining*100)/100]})],[12,12,12,12]],
    ['信用卡',[['月份','上期','消费','总额','已还','余额'],...ccSorted().filter(m=>YS.has(m.ym)).map(m=>[m.ym,m.prev,m.spend,ccTot(m),m.paid,ccBal(m)])],[12,12,12,12,12,12]],
-   ['下月账单',[['月份','类别','名称','金额','剩几期'],...Object.keys(S.plan.months).filter(ym=>YP.has(ym)).sort().flatMap(ym=>{const P=S.plan.months[ym],hasCC=P.cc&&P.cc.on&&ccLatest(),r=P.items.map(i=>[ym,i.kind==='cc'&&hasCC?'信用卡明细（不重复计算）':(PK.find(k=>k[0]===i.kind)||['','','其他'])[2],i.name,i.amt,i.left==null?'':i.left]);
-      const l=ccLatest();if(P.cc&&P.cc.on&&l&&(P.items.length||P.cc.amt!=null))r.push([ym,'信用卡','信用卡余额',P.cc.amt!=null?P.cc.amt:Math.max(0,ccBal(l)),'']);return r})],[12,12,22,12,10]],
+   ['下月账单',[['月份','类别','名称','金额','剩几期'],...Object.keys(S.plan.months).filter(ym=>YP.has(ym)).sort().flatMap(ym=>{const P=S.plan.months[ym],hasCC=P.cc&&P.cc.on&&(P.cc.amt!=null||ccPlanRecord(ym)),r=P.items.map(i=>[ym,i.kind==='cc'&&hasCC?'信用卡明细（不重复计算）':(PK.find(k=>k[0]===i.kind)||['','','其他'])[2],i.name,i.amt,i.left==null?'':i.left]);
+      if(hasCC&&(P.items.length||P.cc.amt!=null))r.push([ym,'信用卡','信用卡账单',ccPlanAmt(ym),'']);return r})],[12,12,22,12,10]],
    ['储蓄目标',[['目标','小目标','金额','已存','状态'],...S.goals.flatMap(g=>[[g.name,'',gTarget(g),g.saved,Math.floor(gPct(g))+'%'],...g.subs.map(x=>['',x.name,x.amt,'',x.done?'已完成':''])])],[18,18,12,12,10]]];
   const f=[{name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`},
    {name:'_rels/.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
