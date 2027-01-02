@@ -2137,7 +2137,7 @@ function drawCd(){
 }
 function hideScene(){sceneEl.classList.remove('show');clearTimeout(sceneT);clearInterval(cdTimer);sceneCd=null;stopMusic()}
 sceneEl.querySelector('.mus').addEventListener('click',e=>{e.stopPropagation();S.muted=!S.muted;save();
-  if(S.muted)stopMusic(true);else if(musWant)playMusic(musWant);
+  if(S.muted){stopMusic(true);stopSqueezes()}else if(musWant)playMusic(musWant);
   e.currentTarget.classList.toggle('off',!!S.muted);const sb=$('soundBtn');if(sb)drawSoundBtn()});
 sceneEl.querySelector('.sx').addEventListener('click',e=>{e.stopPropagation();hideScene();if(K().out)sceneHidden=true;sfx('close')});
 sceneEl.addEventListener('pointerdown',e=>e.stopPropagation());
@@ -2596,7 +2596,7 @@ function plOpen(id){
     ask(`信用卡账单记录多少？<br><span class="muted" style="font-size:calc(13px*var(--fz,1))">留空 = 自动金额 ${money(ccPlanAuto())}；填 0 = 不算进去</span>`,'好',''
       ,p.on?(p.amt==null?'':String(p.amt)):'0').then(v=>{if(v===false||v==null)return;v=String(v).trim();
       if(v===''){p.on=true;p.amt=null}else{const n=num(v);if(isNaN(n)||n<0){toast('请输入金额');return}if(n===0){p.on=false;p.amt=null}else{p.on=true;p.amt=n}}
-      save();render()});return}
+      save();sfx('coin');render()});return}
   plEdit=id||null;const it=id?PM().items.find(x=>x.id===id):null;
   plKind=it?(it.kind==='debt'?'spl':it.kind):'fixed';drawPlKind();
   $('plTitle').textContent=it?'修改':'下个月的开销';
@@ -2665,6 +2665,7 @@ const gSubSum=g=>(g.subs||[]).reduce((a,x)=>a+x.amt,0);
 const gTarget=g=>{if(g.target==null||g.target<gSubSum(g))g.target=gSubSum(g);return g.target||0};
 const gDone=g=>(g.subs||[]).filter(x=>x.done).reduce((a,x)=>a+x.amt,0);
 const gHave=g=>g.saved+gDone(g);
+const goalReachedNow=(g,before)=>{const target=Math.max(Number(g.target)||0,gSubSum(g));return target>0&&before<target&&gHave(g)>=target};
 const gPct=g=>{const t=gTarget(g);return t?Math.min(100,gHave(g)/t*100):0};
 function drawGoalCard(){const G=goalsData(),sv=G.reduce((a,g)=>a+g.saved,0),tg=G.reduce((a,g)=>a+gTarget(g),0);
   $('goalCard').innerHTML=`${ico('piggy','hci')}<span class="t"><b>储蓄目标</b><span class="muted">${G.length?`已存 ${money(sv)} / ${money(tg)} · ${G.length} 个目标`:'定个目标，一点一点存起来'}</span></span><span class="muted">›</span>`}
@@ -2729,16 +2730,16 @@ $('goalsBox').addEventListener('click',async e=>{const G=goalsData(),g=G.find(x=
   if(e.target.closest('#gEditBtn')){gOpen('goal',goalSel);return}
   if(e.target.closest('#gSubAdd')){gOpen('sub');return}
   const sb=e.target.closest('[data-gsub]');if(sb){gOpen('sub',sb.dataset.gsub);return}
-  const dn=e.target.closest('[data-gdone]');if(dn){const x=g.subs.find(y=>y.id===dn.dataset.gdone);
+  const dn=e.target.closest('[data-gdone]');if(dn){const x=g.subs.find(y=>y.id===dn.dataset.gdone),before=gHave(g);
     if(!x.done){let use=0;if(g.saved>0){const u=Math.min(g.saved,x.amt);
         if(await ask(`「${esc(x.name)}」完成了 🎉<br>这 ${money(x.amt)} 是用存下来的钱付的吗？<br><span class="muted" style="font-size:calc(13px*var(--fz,1))">是的话会从「已存」扣掉 ${money(u)}；不是（用别的钱付）就只打勾。</span>`,'是，从已存扣'))use=u}
-      x.done=true;x.used=use;if(use){g.saved=Math.round((g.saved-use)*100)/100;(g.log=g.log||[]).push({d:todayStr(),amt:-use,note:'买了 '+x.name})}sfx('coin')}
+      x.done=true;x.used=use;if(use){g.saved=Math.round((g.saved-use)*100)/100;(g.log=g.log||[]).push({d:todayStr(),amt:-use,note:'买了 '+x.name})}sfx(goalReachedNow(g,before)?'sparkle':'coin')}
     else{x.done=false;if(x.used){g.saved=Math.round((g.saved+x.used)*100)/100;(g.log=g.log||[]).push({d:todayStr(),amt:x.used,note:'取消完成 '+x.name});x.used=0}sfx('tick')}
     save();render();return}
   const io=e.target.closest('#gIn,#gOut');if(io){const out=io.id==='gOut';
     const v=await ask(out?'要取出多少？':'这次存入多少？','好','','');if(v===false||v==null)return;const n=num(v);if(!(n>0)){toast('请输入金额');return}
     if(out&&n>g.saved){toast('不能取出比已存的多');return}
-    g.saved=Math.round((g.saved+(out?-n:n))*100)/100;(g.log=g.log||[]).push({d:todayStr(),amt:out?-n:n});save();sfx('coin');
+    const before=gHave(g);g.saved=Math.round((g.saved+(out?-n:n))*100)/100;(g.log=g.log||[]).push({d:todayStr(),amt:out?-n:n});save();sfx(goalReachedNow(g,before)?'sparkle':'coin');
     toast(out?'已取出 '+money(n):'已存入 '+money(n));render()}
 });
 
@@ -2814,7 +2815,7 @@ $('mpList').onclick=e=>{const b=e.target.closest('[data-mp]');if(!b)return;const
 $('mpAll').onclick=()=>{mpSel=mpSel.size===mpMonths.length?new Set():new Set(mpMonths);drawMP()};
 $('mpExtra').onclick=()=>{mpExtraOn=!mpExtraOn;drawMP()};
 $('mpMode').onclick=e=>{const b=e.target.closest('[data-mm]');if(b){mpMode=b.dataset.mm;S.expMode=mpMode;save();drawMP()}};
-$('mpOk').onclick=()=>{if(!mpSel.size&&!mpExtraOn){sfx('error');toast('请至少选一个月');return}const r=mpRes;mpRes=null;hide();r&&r({months:mpMonths.filter(m=>mpSel.has(m)).sort(),extra:mpExtraOn,mode:mpSel.size>1?mpMode:'sep'})};
+$('mpOk').onclick=()=>{if(!mpSel.size&&!mpExtraOn){sfx('error');toast('请至少选一个月');return}const r=mpRes;mpRes=null;hide();sfx('tap');r&&r({months:mpMonths.filter(m=>mpSel.has(m)).sort(),extra:mpExtraOn,mode:mpSel.size>1?mpMode:'sep'})};
 function exportMonths(){moneyData();const set=new Set(monthsList());S.cc.forEach(m=>set.add(m.ym));return [...set].sort().reverse()}
 
 function period(yms){const T=yms.map(stats),byCat={};T.forEach(t=>Object.entries(t.byCat).forEach(([k,v])=>byCat[k]=(byCat[k]||0)+v));
@@ -3007,63 +3008,63 @@ function ask(msg,ok,ill,input){return new Promise(res=>{
   $('mYes').onclick=()=>done(true);$('mNo').onclick=()=>done(false);
 })}
 
-/* ---------- sound (generated, no files) ---------- */
+/* ---------- Soft bubble sound effects (samples from approved A audition) ---------- */
 let AC=null;
-function actx(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}if(AC.state==='suspended')AC.resume();}catch(e){}return AC}
-/* Original tactile ASMR effects: irregular tiny crisp-shell cracks over a soft squeeze.
-   Generated as short filtered-noise buffers (not pitched beeps), cached per action. */
-const asmrBank=new Map(),asmrPlaying=new Set();
-function makeSqueeze(a,pops,span,strength,body){
-  const rate=a.sampleRate,duration=span+.105,len=Math.max(1,Math.ceil(rate*duration));
-  const buf=a.createBuffer(1,len,rate),out=buf.getChannelData(0);
-  let smooth=0,prior=0;
-  // Soft close-mic foam pressure under the crisp shell fracture.
-  for(let i=0;i<len;i++){
-    const t=i/rate,r=Math.random()*2-1;smooth=.94*smooth+.06*r;
-    const env=Math.min(1,t/.009)*Math.exp(-t/(.027+span*.16));
-    out[i]=smooth*env*body*.31;
-  }
-  for(let j=0;j<pops;j++){
-    const start=j===0?.001:(j/(Math.max(1,pops-1)))*span*(.82+Math.random()*.14),off=Math.floor(start*rate);
-    const d=.008+Math.random()*.018,n=Math.floor(rate*d),amp=strength*(j===0?1:.36+Math.random()*.42);
-    let lp=0,last=0;
-    for(let k=0;k<n&&off+k<len;k++){
-      const t=k/rate,r=Math.random()*2-1;lp=.54*lp+.46*r;
-      const edge=lp-last;last=lp;
-      const env=Math.min(1,t/.0017)*Math.exp(-t/(d*.20));
-      out[off+k]+=(.72*lp+.28*edge)*env*amp;
-    }
-  }
-  // Very gentle limiting and rounded tail, so repeated taps do not feel sharp/loud.
-  for(let i=0;i<len;i++)out[i]=Math.tanh(out[i]*1.9)*.45*Math.min(1,(len-i)/(rate*.008));
-  return buf;
+function actx(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}if(AC.state==='suspended')AC.resume().catch(()=>{});}catch(e){}return AC}
+// Two short mono PCM16, 24 kHz samples of the approved soft bubble recording.
+// Decode synchronously into reusable Web Audio buffers; no network, oscillator or noise synthesis.
+const BUBBLE_PCM=["AAAAAAAAAAAAAAAA///////////////////+//7//v////7//v/+//7//v/+//7//f/9//3//f/9//3//P/8//z//P/9//z/+//8//v/+//7//r/+v/6//r/+v/7//r/+v/6//r/+v/6//r/+v/5//n/+v/5//n/+f/5//n/+P/4//j/+P/4//j/+P/4//j/+P/4//f/+P/3//j/9//4//j/+P/3//f/+P/4//f/9//2//b/9v/3//f/9v/2//f/9//3//f/9v/3//b/9v/1//X/9P/0//T/9P/z//P/8//0//T/8//z//L/8//z//P/9P/0//T/8//0//T/8//0//T/8v/z//T/8//z//P/8v/z//P/8v/y//L/8v/y//H/8v/x//L/8f/x//H/8v/y//H/8f/x//L/8v/z//L/8v/z//L/8//x//H/8P/y//P/8f/w//L/8//2//X/9v/4//j/9//4//v/+//7//v/+//6//r/+f/5//f/9v/0//L/7//r/+3/6f/n/+X/4//i/97/3v/c/9z/2//Z/93/3//f/+P/5f/q/+z/8//6//z/BAANABAAFgAZABoAIAAcAB4AHAAcABgAEAARAAcABQAAAPT/+f/i/+j/3//G/9L/wP+y/7z/qv+t/6//qP+q/6//uP+3/73/vP/K/8X/zv/Z/+b/4P/z/wwA5v8kAPf/GwBCAAQAKgBCACoAKwA0ABwAPQAwAEIALwAuAEgARABpADEAOQAuAB0ARADl//L/AACN/43/Vv8n/zb//P7v/u/+8/4H/xj/Tv9n/47/tP/I/97/IAA8AE8AbgCGAMoAswDNALMAqwDXAJwAmQB6AGoARgAVAAoA0//E/6//mP9+/5z/mv9y/47/kP+7/8r/vP/S/9D/v//O/9//zP/S/7v/wv/L/8f/0f/S/9//xv/V/8j/xv/q/8j/u//W/7n/zf/e/8n/8//y/xAAVABYAHYAnACqAM0A1wDZAN4A3QDhAKQArACCAD8ARwDY/9H/gv85/yz/3P7N/sH+qP6p/qn+mP6t/rn+zP7m/uH+3/7d/hX/O/9Z/4P/b/+g/8r/v//+//L/9f8cAAoAQABAADQATABWAFwAVQBZAEUAWgBoAG8AcACSAJoAsgDUAPIAIAFAAXgBzQH6AUwCrwIXA3EDAwR1BPQEjAUGBq4GKQecB/wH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3//p/+z/9P/7/wIACgAQABUAGgAdACMAJQAoACcAKQApACYAJgAmACIAHwAbABcAFAAPAAoACQABAPz/9//y/+//6f/o/+T/4P/d/9z/2//Y/9f/1//W/9f/1//Z/9r/3f/h/+X/6f/v//P/9////wYACwAPABUAGgAeACIAJAAlACUAJgAkACQAIgAdABkAFAAOAAYA///4/+//6f/h/9r/1v/P/8v/yP/H/8b/xv/I/8r/0P/V/9r/5P/r//P//P8GAA4AFwAhACgALQAyADUAOgA5ADkAOAAyAC4AKAAjABoAEAAJAP//9//t/+b/3v/Z/9L/zf/K/8b/yP/G/8r/zf/Q/9f/3v/m/+7/9f/9/wMADAAWABsAIAAkACYAKgAsACwALQAoACYAIAAbABcADwAKAAMA/P/3//L/7P/r/+X/4P/f/97/3P/c/97/3v/i/+L/5v/r/+7/8v/3//j///8DAAQABwAKAAwADwAOABEAEAASABAADwAQAA0ACwAJAAcAAwADAP7//v/7//n/9v/z//P/7//u/+3/7P/s/+r/6//q/+r/7P/t/+7/7v/w//H/9P/1//b/+f/9//7/AQACAAQABgAIAAgACQAMAAwADQANAAsADAAKAAoABgADAAAA/P/7//f/8//x/+z/6v/n/+P/4//i/+L/4f/i/+P/5P/n/+r/7f/w//T/+f/9/wEABwAKAA4AEgAWABgAGAAcABsAGQAYABYAEgAPAAoABAD+//j/8v/r/+X/3v/Z/9P/0f/O/8z/zP/M/8//0v/V/9n/4f/p/+//9v/+/wUADgAUAB0AIQAoAC0ALwAzADQAMwAwACsAJwAhABkAEwAIAAAA9//s/+X/2//U/8v/xv/A/73/uv+5/7j/uv+//8P/yv/Q/9f/4P/r//L//v8HABAAGQAhACgAMAA0ADgAOwA+AD0APQA5ADYAMAAqACYAHQAXAA4ABQD+//X/8P/o/+H/3f/X/9T/0f/P/83/zf/P/9L/0//V/9r/4f/m/+n/8v/3//z/AAAGAAkADQARABUAFQAaABwAHwAeAB0AHAAbABwAGgAZABUAEgARAA4ACgAKAAUAAgACAP7//f/8//b/9f/z/+//7//r/+r/6//p/+v/6f/o/+n/6v/s/+3/7//y//X/+P/7////AQAFAAkADQARABMAFgAaABsAHAAdAB0AHAAcABkAGAAUABIADwAKAAUAAQD8//f/8f/r/+j/4v/f/9z/2v/Y/9j/1v/Y/9r/2//d/+L/5f/q/+//8//5////BAAJAA8AEwAYABwAIAAjACQAJgAmACYAJQAmACMAIAAeABkAFwATAA4ACgAFAP//+//3//L/7//r/+j/5f/i/+H/4P/f/97/3v/g/+H/4//l/+n/6//w//L/9v/4//v/AAADAAYACQANAA8AEgATABYAFwAXABgAFgAWABQAFAARAA4ACwAIAAUAAwAAAP3/+f/2//P/8v/v/+//7f/r/+n/6f/q/+r/6//t/+7/8P/y//T/9v/5//z///8BAAMABwAIAAoADAAMAA0ADQAPAA4ADQANAAsACwAJAAgABgAEAAIAAAD+//v/+v/4//j/9v/2//X/9f/1//T/9f/3//f/9//5//r//f///wAAAgADAAQABQAFAAYABwAGAAcABgAFAAQAAwACAAAA///9//v/+P/3//b/9f/1//P/8//z//T/9P/0//X/9//6//v//P///wAABAAHAAcACgAMAAwADgAPAA8ADgAOAA8ADQALAAsACQAGAAUABAABAP7//v/7//n/+P/3//b/9f/0//X/9P/1//T/9v/3//f/+f/6//v//f/+/wAAAQACAAQABQAGAAYABwAIAAkACQAJAAkACQAIAAgABwAGAAUAAwADAAIAAAD///7//f/8//z/+//7//r/+v/6//n/+v/6//r/+//8//z//v///wAAAQACAAMABAAFAAYABwAIAAkACQAJAAoACgAKAAkACQAIAAcABgAFAAQAAwACAAEA///+//7//P/7//v/+v/6//n/+f/5//n/+f/6//r/+//7//z//f/+//7///8AAAEAAgACAAMAAwAEAAQABAAFAAUABQAEAAQABAAEAAMAAwACAAIAAQABAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","AAAAAAAA//////////////7//v/+//7//v/9//3//f/9//3//f/8//z//P/8//z//P/7//v/+//7//v/+v/6//r/+v/6//n/+f/6//n/+f/4//f/9//3//f/9//2//b/9v/1//X/9f/0//T/9P/0//P/8//y//L/8v/y//L/8f/x//H/8f/x//D/7//u/+7/8P/v//D/7//v/+//7v/v/+7/7v/u/+7/7v/v/+7/7f/u/+//7v/u/+//7v/u/+//7//v/+7/7f/u/+7/7v/u/+7/7v/u/+//7v/v/+//7v/t/+7/7f/s/+3/7v/s/+z/7P/t/+z/7v/t/+z/7f/t/+3/7f/u/+z/7f/t/+z/7f/t/+7/7f/t/+3/7f/u/+7/7f/t/+z/7P/s/+z/7P/s/+v/6//s/+z/7P/s/+z/7P/r/+r/6//q/+v/7P/s/+3/7f/t/+v/7P/t/+z/7f/s/+3/7v/r/+v/7P/s/+3/6f/p/+f/5f/p/+j/5//n/+b/5//n/+r/7v/w//T/8v/5/wAAAwAIAAQACAAPAA4ACgAGAAUA/P/4//X/6f/d/9X/xf+6/7j/rf+c/6H/m/+i/6b/qv/B/8r/4P/t//z/DQAcAB4AHAAiACEAOAAvACEAGwAYABcAAwDw/9z/5//3/93/0//j/9//AgD0/+7//v8JAP//2//5/+n/2v/x/77/rf+5/1f/ev+2/4f/df9n/4T/lf+5/8n/0f8OACEACgAhAEYAggClAH8AbQBxAIcAiQB6ADcAFAAAAPT/7f/T/9H/iP/J/6v/mP+r/3r/nP98/6H/y/+S/4b/uv+9/8L/1f/K/97/8f/R/+r/FAAMAAwACgAfAA0AKAAoABgASgBPAB0A/P8PAC0AXwBPABwABgATACgATwB5AHUAfwCUAJsAvQCFAGcAcAAOAPL/t/+J/2T/K/9C/yP/6/7j/uP+1v7n/vz+Ff8y/0v/U/9X/3X/ef9//6L/uf/n/w0AIgAkAPv/CwDr/7j/4f+m/5r/TP8Q/yn/Bf8p/zr/Pf88/1P/jv/m/ycAggDlAHgBUgIHA/QDwwSkBaoG2AesCLYJtQp6C3UMUA0FDdENIxCpD70PhA5HDCIQdw+cDnkMjgqwCJsHFgP//vn8mfhN9V7x8uwF6irnPuQ64abeVNxO28nah9qN2rra7NvX3TTgp+KY5dLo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SgBMAE4ATABNAEcAQgA9ADcALgAlAB0AEwAIAAAA9v/u/+X/4f/a/9T/0P/N/8z/yv/J/8r/zf/Q/9P/2f/f/+X/6//0//r/AwAKABIAGgAhACgALQAzADYAOQA8ADsAOwA8ADgANgAwAC4AJwAfABsAEwAMAAcA///7//T/7//q/+X/4v/g/93/3//d/93/4P/i/+X/6f/s/+//9P/5//z/BAAIAAsAEAASABQAGQAbABwAHQAcABwAGwAbABsAFQATAA8ADQAKAAQAAQD7//j/9P/y/+7/6//q/+n/5v/n/+b/5//q/+3/8f/0//f/+/8AAAYACgAPABAAFgAYABwAHQAeAB8AHwAfAB4AGwAbABoAFgAUABEADQALAAcAAgAFAAAA/v/+//z/+v/5//r/9v/2//X/8//0//T/8f/y//D/8v/x/+//8P/z//L/8v/z//X/9f/3//j/+v///wIAAwAFAAsACwAPABAAEAARABQAFgAVABMAFQAVABEAEgAPAA8ACwAKAAoABwAFAAMAAAAAAAAA///+//3///8AAAIAAgAEAAQABwAJAAoADQANAA4AEAAQABAAEQAPABAADgANAAsACQAIAAMABAAAAP///f/8//z/+v/5//j/+f/5//r//f/9/wAAAQAEAAUABwAJAAsACgANAA0ADQAMAAsACwALAAcABAD///7/+v/3//X/8v/v/+3/7P/s/+3/6v/t/+7/8v/1//v/AAAFAAoAEQAZAB8AIwAqAC8AMgA2ADkAOwA6ADoAOAA0ADMALAAkAB4AFwAPAAgA/v/1/+7/5v/f/9j/1P/O/8r/yf/G/8f/x//K/8z/zv/U/9n/3f/j/+r/8f/4//z/AwAJABAAFgAaAB8AIgAmACcAJwAoACgAJgAmACQAIAAeABwAGAAUABEACwAJAAYAAwAAAP3/+v/5//j/+P/7//v/+P/6//r/+//8//v///8BAP//AQACAAIAAQADAAEAAQAEAAIA/v8AAP7//v8AAP7//v8AAP7/AQAFAAQABwAHAAgACwALAA0ADgANABAADQAOAA4ADQAMAAoABwAFAAIAAQD7//j/9f/x/+//7f/s/+j/5//n/+X/6P/n/+n/7f/w//L/+P/9/wQACQAOABcAGwAfACcAKgAuADMANAA2ADYANAAyAC8AKgAmAB8AGAAQAAYA/v/1/+7/4//b/9L/zP/F/7//vP+5/7f/uP+5/7v/vv/D/8z/0v/Z/+T/7f/4/wIADAAXACEAKgAyADgAPgBBAEMARgBEAEIAPgA5ADIAKAAgABYADAABAPX/7P/g/9n/z//J/8L/vP+7/7j/uv+5/7z/wf/F/8v/1f/c/+b/8P/4/wMADAAVAB8AKQAuADQAOAA+AEAAQQBBAD8AOQA2AC8AKQAiABgADwADAPn/8P/k/97/0//L/8P/v/+5/7f/tP+0/7X/uP+7/7//x//M/9T/3f/m/+//+f8CAAsAFAAfACcALgA0ADkAPgBDAEUAQgBCAEEAPAA6ADUALQAnAB4AFwAMAAIA9//u/+X/3P/T/8z/xP/A/7r/tv+0/7P/tP+1/7f/vP/C/8r/0v/a/+P/6f/1//z/CQAQABkAIQAmACsAMQA2ADcAOgA8ADcANwAzAC8AKgAlACEAGgAUAAwAAwD///f/7//r/+T/4P/a/9j/1P/T/9H/0P/S/9L/1v/Y/9v/3//k/+n/7f/1//r/AQAGAAsAEgAXABwAHgAhACMAJQAlACYAJAAkACEAHwAbABYAFQANAAkAAwD9//r/8//v/+v/5//i/9//4P/e/93/3P/f/9//4f/l/+j/7f/v//X/+f/+/wMABQAKABEAEwAWABcAGAAYABkAGAAXABYAFAARAA4ACQAFAAMA///5//j/8//x/+7/6//r/+r/5//p/+j/7P/s/+7/8v/z//j/+////wIABAAIAAkADAAPAA8AEQAQAA8ADQALAAcABwADAP///v/5//b/8//w/+3/6v/p/+f/5f/n/+f/6P/q/+3/8P/1//b/+////wIABQAJAA0AEgATABUAGAAZABkAGgAaABgAFgAUABIADwAMAAkAAwAAAPr/9//0//D/6//o/+f/5f/j/+H/4f/g/+D/4f/h/+L/5f/m/+v/7f/x//X/9//7/wAAAgAHAAsADwASABQAFgAZABoAGwAcABwAGwAaABgAFQATABIADgALAAcABAAAAPz/+P/1//H/7v/s/+r/6f/m/+b/5f/k/+b/5v/p/+r/7f/w//L/9v/5//v///8CAAYACgAOABAAEgAWABYAGAAZABgAFwAVABQAEgAQAA4ACgAHAAIAAAD7//f/9P/v/+z/6v/n/+b/5f/j/+L/4v/j/+P/5f/n/+n/7P/u//L/9f/6//3/AQAFAAcACwAPABEAEgAUABcAFwAYABgAFwAWABUAEwARAA8ADAAJAAYAAwD///z/+f/3//P/8P/v/+z/6//q/+n/6P/o/+j/6f/q/+v/7f/w//L/9P/2//n/+//+/wEABAAGAAgACgAMAA0ADgAPAA8ADwAOAA4ADQAMAAsACQAIAAYABAACAAAA/v/8//v/+f/4//f/9v/1//T/9P/0//T/9f/2//b/9//4//n/+//8//3///8AAAEAAwAEAAQABQAGAAYABwAHAAcABwAHAAcABgAGAAUABQAEAAIAAgABAAEAAAAAAP/////+//7//v/9//3//f/9//3//f/9//7//v/+//7//v///////////wAAAAAAAAAAAAAAAAAAAAABAAEAAQABAAEAAQABAAEAAQABAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"];
+const bubbleCache=new WeakMap(),bubblePlaying=new Set();
+let bubbleSerial=0,bubbleLast=-Infinity,bubbleLock=0;
+function bubbleBuffers(a){
+  let clips=bubbleCache.get(a);if(clips)return clips;
+  clips=BUBBLE_PCM.map(encoded=>{const str=atob(encoded),buf=a.createBuffer(1,str.length/2,24000),out=buf.getChannelData(0);
+    for(let i=0;i<out.length;i++){let v=str.charCodeAt(i*2)|(str.charCodeAt(i*2+1)<<8);if(v&32768)v-=65536;out[i]=v/32768}
+    return buf});
+  bubbleCache.set(a,clips);return clips;
 }
-const ASMR_PRESETS={
-  tiny:[2,.025,.40,.22],tap:[3,.045,.60,.30],tick:[2,.025,.53,.21],
-  nav:[4,.070,.60,.36],open:[5,.09,.56,.44],close:[3,.055,.49,.37],
-  flip:[6,.105,.44,.28],day:[3,.04,.55,.3],coin:[7,.15,.68,.46],
-  del:[4,.093,.47,.38],error:[3,.07,.40,.50],buy:[8,.19,.65,.5],
-  place:[4,.069,.58,.54],pick:[3,.045,.5,.31],drop:[5,.09,.56,.58],
-  rotate:[4,.059,.47,.32],whoosh:[7,.16,.38,.39],paint:[7,.18,.37,.42],
-  sparkle:[6,.13,.54,.32],giggle:[6,.14,.52,.42],sad:[3,.11,.32,.38],
-  sleep:[4,.18,.27,.40],bubble:[5,.145,.45,.38],eat:[7,.2,.54,.44],
-  fridge:[5,.14,.42,.37],tv:[4,.10,.39,.28],type:[5,.11,.49,.26],
-  music:[6,.14,.44,.39],water:[5,.16,.37,.40],game:[5,.105,.51,.36],
-  boing:[4,.10,.47,.55],whee:[5,.15,.42,.39],meow:[4,.12,.43,.44],soft:[2,.024,.31,.20]
+// Every event is from the same two lips-of-air recordings. [offset, pitch, gain].
+// Single clean pop for routine actions; two or three spaced pops only for outcomes.
+const BUBBLE_PRESETS={
+  tiny:[[0,1.20,.29]],tap:[[0,1.00,.61]],tick:[[0,1.13,.43]],
+  nav:[[0,.93,.57]],open:[[0,1.09,.64]],close:[[0,.84,.43]],
+  flip:[[0,1.04,.50]],day:[[0,1.13,.50]],coin:[[0,.96,.64],[.092,1.16,.66]],
+  del:[[0,.79,.57]],error:[[0,.88,.55]],
+  buy:[[0,.94,.62],[.092,1.14,.66]],
+  place:[[0,.94,.55]],pick:[[0,1.09,.55]],drop:[[0,.86,.60]],
+  rotate:[[0,1.08,.48]],whoosh:[[0,1.03,.45]],paint:[[0,1.10,.50]],
+  sparkle:[[0,.94,.60],[.091,1.08,.62],[.180,1.24,.65]],
+  giggle:[[0,1.04,.56],[.096,1.17,.53]],sad:[[0,.82,.40]],sleep:[[0,.79,.32]],
+  bubble:[[0,1.00,.55]],eat:[[0,.96,.50],[.093,1.11,.45]],
+  fridge:[[0,.91,.53]],tv:[[0,1.01,.47]],type:[[0,1.19,.29]],
+  music:[[0,1.1,.48]],water:[[0,.89,.48]],game:[[0,1.13,.52]],
+  boing:[[0,1.15,.52]],whee:[[0,1.07,.54],[.105,1.19,.50]],
+  meow:[[0,1.04,.50]],soft:[[0,.95,.32]]
 };
-function playSqueeze(name){
-  if(S.muted)return;const a=actx();if(!a)return;const p=ASMR_PRESETS[name]||ASMR_PRESETS.tap;
-  const key=name+':'+a.sampleRate;let variants=asmrBank.get(key);
-  if(!variants){variants=Array.from({length:3},()=>makeSqueeze(a,...p));asmrBank.set(key,variants)}
-  // Keep noisy transients from stacking on fast navigation.
-  if(asmrPlaying.size>=3){const first=asmrPlaying.values().next().value;try{first.stop()}catch(e){}asmrPlaying.delete(first)}
-  const src=a.createBufferSource(),hi=a.createBiquadFilter(),lo=a.createBiquadFilter(),g=a.createGain();
-  src.buffer=variants[Math.floor(Math.random()*variants.length)];hi.type='highpass';hi.frequency.value=145;lo.type='lowpass';lo.frequency.value=5700;lo.Q.value=.65;g.gain.value=.68;
-  src.connect(hi);hi.connect(lo);lo.connect(g);g.connect(a.destination);asmrPlaying.add(src);
-  src.onended=()=>{asmrPlaying.delete(src);try{src.disconnect();hi.disconnect();lo.disconnect();g.disconnect()}catch(e){}};src.start();
+const bubbleOutcome=new Set(['coin','del','error','buy','sparkle','giggle']);
+function stopSqueezes(){
+  const a=AC;for(const node of bubblePlaying){try{
+    if(a){const now=a.currentTime;node.g.gain.cancelScheduledValues(now);node.g.gain.setTargetAtTime(0,now,.003);node.src.stop(now+.016)}
+    else node.src.stop();
+  }catch(e){}bubblePlaying.delete(node)}
+  bubbleLock=0;
 }
-function stopSqueezes(){for(const src of asmrPlaying){try{src.stop()}catch(e){}}asmrPlaying.clear()}
-const SFX=Object.fromEntries(Object.keys(ASMR_PRESETS).map(n=>[n,()=>playSqueeze(n)]));
+function playBubble(name){
+  if(S.muted)return;const a=actx();if(!a)return;
+  const priority=bubbleOutcome.has(name),now=performance.now();
+  if(!priority&&(now<bubbleLock||now-bubbleLast<55))return;
+  // Cancel previous tails gently; a save/delete/error feedback replaces a button tap immediately.
+  stopSqueezes();bubbleLast=now;if(priority)bubbleLock=now+(name==='sparkle'?325:name==='coin'||name==='buy'?230:135);
+  const clips=bubbleBuffers(a),start=a.currentTime+.008,pattern=BUBBLE_PRESETS[name]||BUBBLE_PRESETS.tap;
+  pattern.forEach(([delay,pitch,volume])=>{
+    const src=a.createBufferSource(),g=a.createGain(),node={src,g};
+    src.buffer=clips[bubbleSerial++%clips.length];src.playbackRate.value=pitch;g.gain.value=volume;
+    src.connect(g);g.connect(a.destination);bubblePlaying.add(node);
+    src.onended=()=>{bubblePlaying.delete(node);try{src.disconnect();g.disconnect()}catch(e){}};
+    src.start(start+delay);
+  });
+}
+const SFX=Object.fromEntries(Object.keys(BUBBLE_PRESETS).map(n=>[n,()=>playBubble(n)]));
 function sfx(n){try{SFX[n]&&SFX[n]()}catch(e){}}
 /* ---------- background music (generated, loops) ---------- */
 const MUS_OF={milk:'yum',fruit:'yum',bento:'yum',cake:'yum',nap:'lullaby',tv:'cheer',rest:'cheer',pic:'calm',book:'calm',paint:'play',craft:'play',hw:'calm',class:'calm',game:'chip',piano:'piano',look:'calm',
@@ -3108,20 +3109,24 @@ function playMusic(name){
 function stopMusic(keepWant){if(!keepWant)musWant=null;clearInterval(musTimer);musTimer=null;
   if(musGain&&AC){const g=musGain,t=AC.currentTime;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value||.5,t);g.gain.exponentialRampToValueAtTime(.0001,t+.5)}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}},700)}
   musGain=null;musCur=null}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMusic(true);else if(musWant&&sceneEl.classList.contains('show'))playMusic(musWant)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopMusic(true);stopSqueezes()}else if(musWant&&sceneEl.classList.contains('show'))playMusic(musWant)});
 const SFXMAP=[
-  ['[data-ip],#ipNo,#icoModal,[data-ico],#sNewIco,[data-pickback],#saveBtn,#delBtn,[data-opt],[data-kidbtn],[data-pick],#pickModal,#mYes,#mNo,#roomBox,#soundBtn',null],
+  ['[data-ip],#ipNo,#icoModal,[data-ico],#sNewIco,[data-pickback],#saveBtn,#delBtn,#ccSave,#ccDel,#plSave,#plDel,#gSave,#gDel,#plCarry,[data-pdel],[data-q],[data-gdone],[data-skin],#mpOk,[data-opt],[data-kidbtn],[data-pick],#pickModal,#mYes,#mNo,#roomBox,#soundBtn',null],
   ['#addBtn,[data-edit],#openSet,#editBudget,#addForDay,#exportBtn,#importBtn','open'],
   ['[data-close],#mask','close'],
   ['[data-go],#homeCard,#moneyCard,#goalCard,[data-gopen],#gBack,[data-ym],#backHist','nav'],
-  ['[data-cc],[data-ccpick],[data-plgroup],#ccAdd,[data-pl],#plAdd,#salBtn,[data-k],#ccSave,#plSave,#ccDel,#plDel,#ccPaste,#ccCopy,#plCarry,[data-pm],[data-q]','tap'],
+  ['[data-cc],#ccAdd,[data-pl],#plAdd,#gAdd,#gSubAdd,#gEditBtn,#gIn,#gOut,#ccPaste','open'],
+  ['[data-ccpick],[data-plgroup],#salBtn,[data-k],#ccCopy,[data-pm]','tap'],
   ['[data-shift]','flip'],
   ['[data-day]','day'],
   ['[data-rcat],[data-f],[data-c],[data-rm]','tick'],
-  ['button,input,label','tap']
+  ['input[inputmode=decimal],input[inputmode=numeric]','tiny'],
+  ['button,input,select,label','tap']
 ];
-document.addEventListener('pointerdown',()=>actx(),{passive:true});
-document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;for(const[sel,n] of SFXMAP){if(t.closest(sel)){if(n)sfx(n);return}}sfx('soft')},true);
+document.addEventListener('pointerdown',()=>{if(!S.muted)actx()},{passive:true});
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest||t.closest(':disabled'))return;for(const[sel,n] of SFXMAP){if(t.closest(sel)){if(n)sfx(n);return}}},true);
+let lastAmountPop=-Infinity;
+document.addEventListener('input',e=>{const t=e.target;if(!e.isTrusted||!t.matches||!t.matches('input[inputmode=decimal],input[inputmode=numeric]')||e.isComposing)return;const now=performance.now();if(now-lastAmountPop<80)return;lastAmountPop=now;sfx('tiny')},true);
 function drawSoundBtn(){$('soundBtn').classList.toggle('on',!S.muted)}
 $('soundBtn').onclick=()=>{S.muted=!S.muted;save();drawSoundBtn();if(S.muted){stopMusic(true);stopSqueezes()}else sfx('coin')};
 window.addEventListener('pagehide',save);
