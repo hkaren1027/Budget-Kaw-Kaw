@@ -3148,7 +3148,7 @@ function stopMusic(keepWant){if(!keepWant)musWant=null;clearInterval(musTimer);m
   musGain=null;musCur=null}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopMusic(true);stopSqueezes()}else if(musWant&&sceneEl.classList.contains('show'))playMusic(musWant)});
 const SFXMAP=[
-  ['[data-ip],#ipNo,#icoModal,[data-ico],#sNewIco,[data-pickback],#saveBtn,#delBtn,#ccSave,#ccDel,#plSave,#plDel,#gSave,#gDel,#plCarry,[data-pdel],[data-q],[data-gdone],[data-skin],#mpOk,[data-opt],[data-kidbtn],[data-pick],#pickModal,#mYes,#mNo,#roomBox,#soundBtn',null],
+  ['[data-ip],#ipNo,#icoModal,[data-ico],#sNewIco,[data-pickback],#saveBtn,#delBtn,#ccSave,#ccDel,#plSave,#plDel,#gSave,#gDel,#plCarry,[data-pdel],[data-q],[data-gdone],#sSkin button[data-skin],#mpOk,[data-opt],[data-kidbtn],[data-pick],#pickModal,#mYes,#mNo,#roomBox,#soundBtn',null],
   ['#addBtn,[data-edit],#openSet,#editBudget,#addForDay,#exportBtn,#importBtn','open'],
   ['[data-close],#mask','close'],
   ['[data-go],#homeCard,#moneyCard,#goalCard,[data-gopen],#gBack,[data-ym],#backHist','nav'],
