@@ -1308,7 +1308,7 @@ html[data-skin="matte"][data-palette="cocoa"]{
   --circle-accent:#B7CEE1;--circle-base:#FFF9ED;--circle-ink:#493026;
   --hero-track:#9E826D;--shadow:rgba(0,0,0,.15)!important;
   --stripe:radial-gradient(circle,#9C7358 2px,transparent 2.35px) 0 0/22px 22px,radial-gradient(circle,#9C7358 2px,transparent 2.35px) 11px 11px/22px 22px,#FBF5E7;
-  --page-image:radial-gradient(circle,#A57B5C 1.9px,transparent 2.25px),radial-gradient(circle,#A57B5C 1.9px,transparent 2.25px);--page-size:22px 22px;--page-position:0 0,11px 11px;
+  --page-image:radial-gradient(circle,rgba(165,123,92,.42) 1.9px,transparent 2.25px),radial-gradient(circle,rgba(165,123,92,.42) 1.9px,transparent 2.25px);--page-size:22px 22px;--page-position:0 0,11px 11px;
   --pay-fixed:#83A6C0;--pay-spl:#D3B18B;--pay-cc:#986748;--pay-friend:#A1A8AB;
 }
 html[data-skin="matte"][data-palette="cocoa"].dark{
@@ -1318,7 +1318,7 @@ html[data-skin="matte"][data-palette="cocoa"].dark{
   --berry:#A7C2D7;--berry-light:#344756;--berry-dark:#BDD9EC;--mint:#32414A;--red:#F0A5A4;--green:#ADD5B7;
   --circle-accent:#314D60;--circle-base:#3E3028;--circle-ink:#F6EDDF;
   --stripe:radial-gradient(circle,#7D5C47 1.8px,transparent 2.1px) 0 0/22px 22px,radial-gradient(circle,#7D5C47 1.8px,transparent 2.1px) 11px 11px/22px 22px,#271E1A;
-  --page-image:radial-gradient(circle,#725442 1.8px,transparent 2.1px),radial-gradient(circle,#725442 1.8px,transparent 2.1px);
+  --page-image:radial-gradient(circle,rgba(114,84,66,.58) 1.8px,transparent 2.1px),radial-gradient(circle,rgba(114,84,66,.58) 1.8px,transparent 2.1px);
 }
 html[data-skin="matte"] body,html[data-skin="matte"].dark body{background-color:var(--bg)!important;background-image:var(--page-image)!important;background-size:var(--page-size)!important;background-position:var(--page-position)!important;background-repeat:repeat!important}
 html[data-skin="matte"] .app-brand:not(.hide){font-size:calc(clamp(16px,4.65vw,21px)*var(--fz,1));font-weight:650;letter-spacing:-.055em;gap:6px}
@@ -1417,6 +1417,22 @@ html[data-skin="matte"][data-density="compact"] nav .add{width:44px;height:44px;
 html[data-skin="matte"][data-density="compact"] nav button svg{width:20px;height:20px}
 @media(max-width:360px){html[data-skin="matte"] .wrap{padding-inline:12px}html[data-skin="matte"] #v-home #statGrid .stat.medallion{max-width:calc(86px*var(--layout-scale))}}
 @media(max-width:335px){html[data-skin="matte"] #v-home #statGrid{gap:4px}html[data-skin="matte"] #v-home #statGrid .stat.medallion{padding:5% 3%!important}html[data-skin="matte"] #v-home #statGrid .round-label{font-size:calc(10px*var(--fz,1))}}
+
+
+/* Cocoa: preserve visible polka dots in the negative space, not beneath text. */
+#v-home #statGrid .round-copy{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;min-width:0}
+html[data-skin="matte"][data-palette="cocoa"] #hdr,
+html[data-skin="matte"][data-palette="cocoa"] #v-money .mtop,
+html[data-skin="matte"][data-palette="cocoa"] #v-goals .mtop,
+html[data-skin="matte"][data-palette="cocoa"] #v-list .search-result-title,
+html[data-skin="matte"][data-palette="cocoa"] #v-list #filterChips,
+html[data-skin="matte"][data-palette="cocoa"] #histPager,
+html[data-skin="matte"][data-palette="cocoa"] #v-home #backHist{
+  background-color:var(--bg);border-radius:8px;box-shadow:0 0 0 4px var(--bg);
+}
+html[data-skin="matte"][data-palette="cocoa"] #v-home #statGrid .round-copy{
+  background-color:var(--bg);border-radius:5px;box-shadow:0 0 0 3px var(--bg);
+}
 
 </style>
 </head>
@@ -1760,7 +1776,7 @@ function renderHome(st){
     <div class="row muted"><span>已花 ${money(st.spent)}</span><button class="muted" id="editBudget">预算 ${money(st.budget)} ✎</button></div>`;
   $('editBudget').onclick=openSettings;
 
-  const round=(label,value,icon,sub='',accent=false,currency='')=>`<div class="round-stat" aria-label="${esc([label,currency,value,sub].filter(Boolean).join(' '))}"><div class="stat medallion${accent?' accent':''}"><div class="ic">${ico(icon)}</div><b class="circle-value">${currency?`<small>${esc(currency)}</small>`:''}<span>${esc(value)}</span></b></div><div class="round-label">${esc(label)}</div>${sub?`<div class="round-caption">${esc(sub)}</div>`:''}</div>`;
+  const round=(label,value,icon,sub='',accent=false,currency='')=>`<div class="round-stat" aria-label="${esc([label,currency,value,sub].filter(Boolean).join(' '))}"><div class="stat medallion${accent?' accent':''}"><div class="ic">${ico(icon)}</div><b class="circle-value">${currency?`<small>${esc(currency)}</small>`:''}<span>${esc(value)}</span></b></div><div class="round-copy"><div class="round-label">${esc(label)}</div>${sub?`<div class="round-caption">${esc(sub)}</div>`:''}</div></div>`;
   const cards=[
     round('每天可花',st.daysLeft>0?fmt(st.perDay):'—','wallet',st.daysLeft>0?'':'月份已结束',true,st.daysLeft>0?S.cur:''),
     round('剩余天数',st.daysLeft+'天','cal',st.daysLeft>0?(st.todayD?'含今天':'整个月'):''),
