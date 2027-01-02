@@ -1287,9 +1287,100 @@ html[data-skin="matte"] body[data-tab="money"] nav button svg{width:21px;height:
 #donutBox .dleg .n>span:first-child{min-width:0;overflow-wrap:anywhere}
 #mMsg{overflow-wrap:anywhere}
 
+
+/* Shared Cocoa / Strawberry silhouette: matte cards and crisp translucent black hard shadows. */
+html[data-skin="matte"]{
+  --hard-shadow:2px 3px 0 rgba(0,0,0,.15);
+  --matte-shadow:var(--hard-shadow);
+  --circle-accent:var(--berry-light);
+  --circle-base:var(--paper);
+  --circle-ink:var(--ink);
+  --hero-track:rgba(255,255,255,.24);
+  --page-pattern:repeating-linear-gradient(90deg,rgba(247,180,207,.10) 0 12px,transparent 12px 24px);
+}
+html[data-skin="matte"].dark{--hard-shadow:2px 3px 0 rgba(0,0,0,.32);--matte-shadow:var(--hard-shadow);--page-pattern:repeating-linear-gradient(90deg,rgba(247,180,207,.025) 0 12px,transparent 12px 24px)}
+html[data-skin="matte"][data-palette="cocoa"]{
+  --bg:#FBF5E7;--card:#FFFAEF;--paper:#FFF9ED;--cream:#FFFAEF;
+  --ink:#493026;--sub:#796354;--soft:#EDE3D3;--track:#E9DAC8;--line:#D8C6B4;--frame:#785742;
+  --brand:#56392C!important;--brand2:#493026!important;--leaf:#56392C;
+  --tint0:#EDF3F6!important;--tint:#DFEAF1!important;--tint2:#BBD0E0!important;--tint3:#91AEC4!important;--brandT:#AABFD1;
+  --berry:#B2CADF;--berry-light:#DCE8F1;--berry-dark:#64849D;--mint:#E4EDF3;--red:#A3454D;--green:#4C7863;
+  --circle-accent:#B7CEE1;--circle-base:#FFF9ED;--circle-ink:#493026;
+  --hero-track:#9E826D;--shadow:rgba(0,0,0,.15)!important;
+  --stripe:radial-gradient(circle,#9C7358 2px,transparent 2.35px) 0 0/22px 22px,radial-gradient(circle,#9C7358 2px,transparent 2.35px) 11px 11px/22px 22px,#FBF5E7;
+  --page-pattern:radial-gradient(circle,#A57B5C 1.9px,transparent 2.25px) 0 0/22px 22px,radial-gradient(circle,#A57B5C 1.9px,transparent 2.25px) 11px 11px/22px 22px;
+  --pay-fixed:#83A6C0;--pay-spl:#D3B18B;--pay-cc:#986748;--pay-friend:#A1A8AB;
+}
+html[data-skin="matte"][data-palette="cocoa"].dark{
+  --bg:#271E1A;--card:#392B25;--paper:#392B25;--cream:#392B25;--ink:#F7ECDD;--sub:#D1C0AE;--soft:#4D3A31;--track:#514137;--line:#6C5345;--frame:#AC8D75;
+  --brand:#7E5843!important;--brand2:#F1DCCA!important;--leaf:#583A2D;
+  --tint0:#303D46!important;--tint:#374C59!important;--tint2:#4A687C!important;--tint3:#80A2BB!important;--brandT:#A9C9DF;
+  --berry:#A7C2D7;--berry-light:#344756;--berry-dark:#BDD9EC;--mint:#32414A;--red:#F0A5A4;--green:#ADD5B7;
+  --circle-accent:#314D60;--circle-base:#3E3028;--circle-ink:#F6EDDF;
+  --stripe:radial-gradient(circle,#7D5C47 1.8px,transparent 2.1px) 0 0/22px 22px,radial-gradient(circle,#7D5C47 1.8px,transparent 2.1px) 11px 11px/22px 22px,#271E1A;
+  --page-pattern:radial-gradient(circle,#725442 1.8px,transparent 2.1px) 0 0/22px 22px,radial-gradient(circle,#725442 1.8px,transparent 2.1px) 11px 11px/22px 22px;
+}
+html[data-skin="matte"] body,html[data-skin="matte"].dark body{background-color:var(--bg)!important;background-image:var(--page-pattern)!important}
+html[data-skin="matte"] .app-brand:not(.hide){font-size:calc(clamp(16px,4.65vw,21px)*var(--fz,1));font-weight:650;letter-spacing:-.055em;gap:6px}
+html[data-skin="matte"] .app-brand i{font-size:1.14em;font-weight:600}
+html[data-skin="matte"] .brand-flower{width:23px;height:25px;font-size:22px;background:transparent;text-shadow:none}
+html[data-skin="matte"] .setbtn{min-height:32px;padding:5px 9px!important;font-size:calc(12px*var(--fz,1));gap:5px;box-shadow:var(--hard-shadow)!important}
+html[data-skin="matte"] .setbtn svg{width:16px;height:16px}
+html[data-skin="matte"] #hdr{border-bottom:0;margin-bottom:10px}
+html[data-skin="matte"] #hdr:after{display:none}
+html[data-skin="matte"] .card,html[data-skin="matte"] .mrow,html[data-skin="matte"] .homecard,html[data-skin="matte"] .tip,html[data-skin="matte"] .sg,html[data-skin="matte"] .stat,html[data-skin="matte"] .fixed-quick,html[data-skin="matte"] #planBox .cc-plan-row,html[data-skin="matte"] .mbox,html[data-skin="matte"] .sheet,html[data-skin="matte"] .search,html[data-skin="matte"] nav,html[data-skin="matte"] nav .add,html[data-skin="matte"] .btn{box-shadow:var(--hard-shadow)!important;border-color:var(--line)!important}
+html[data-skin="matte"] .card,html[data-skin="matte"] .mrow,html[data-skin="matte"] .homecard,html[data-skin="matte"] .tip,html[data-skin="matte"] .sg,html[data-skin="matte"] .stat,html[data-skin="matte"] nav{border-width:1px!important;border-radius:16px!important}
+html[data-skin="matte"] #v-home #mainCard{flex:1.2 0 auto;background:var(--leaf)!important;border:0!important;border-radius:15px!important;padding:18px 17px 23px;box-shadow:var(--hard-shadow)!important}
+html[data-skin="matte"] #v-home #mainCard:before{display:none}
+html[data-skin="matte"] #v-home #mainCard:after{left:0;right:0;bottom:0;height:10px;background:radial-gradient(circle at 8px 0,transparent 7px,var(--berry) 7.7px) 0 0/16px 10px repeat-x}
+html[data-skin="matte"] #v-home #mainCard .mnav{font-size:calc(18px*var(--fz,1));font-weight:600!important}
+html[data-skin="matte"] #v-home #mainCard .big{font-size:calc(clamp(28px,7.7vw,34px)*var(--fz,1));font-weight:600!important;line-height:1.16}
+html[data-skin="matte"] #v-home #mainCard .big small{font-size:calc(14px*var(--fz,1));color:#F6EFE4!important;font-weight:500}
+html[data-skin="matte"] #v-home #mainCard .piggy[data-illustration="piggy"]{width:clamp(48px,14vw,63px);height:clamp(48px,14vw,63px);right:16px;top:14px}
+html[data-skin="matte"] #v-home #mainCard .bar{background:var(--hero-track)!important}
+html[data-skin="matte"] #v-home #mainCard .bar i:not(.bad):not(.warn){background:var(--berry)!important}
+html[data-skin="matte"] #v-home #mainCard .label,html[data-skin="matte"] #v-home #mainCard .row{font-size:calc(12px*var(--fz,1))}
+html[data-skin="matte"] #v-home #statGrid{flex:0 0 auto;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:auto;align-items:start;justify-content:center;gap:clamp(6px,1.8vw,11px);margin:5px 0 4px!important;padding:2px 2px 4px}
+#v-home #statGrid .round-stat{min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;color:var(--ink)}
+html[data-skin="matte"] #v-home #statGrid .stat.medallion{width:100%;max-width:100px;aspect-ratio:1;min-height:0!important;height:auto!important;padding:9% 5%!important;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0!important;outline:0!important;border-radius:50%!important;background:var(--circle-base)!important;box-shadow:var(--hard-shadow)!important;overflow:visible;isolation:auto}
+html[data-skin="matte"] #v-home #statGrid .stat.medallion.accent{background:var(--circle-accent)!important}
+html[data-skin="matte"] #v-home #statGrid .stat.medallion:before,html[data-skin="matte"] #v-home #statGrid .stat.medallion:after{display:none!important}
+html[data-skin="matte"] #v-home #statGrid .stat.medallion .ic{position:static!important;width:clamp(22px,7.6vw,31px)!important;height:clamp(22px,7.6vw,31px)!important;right:auto!important;bottom:auto!important;opacity:1;margin:0;flex:none;line-height:0}
+html[data-skin="matte"] #v-home #statGrid .stat.medallion .circle-value{display:flex;align-items:baseline;justify-content:center;gap:1px;width:100%;min-width:0;max-width:100%;margin:0!important;padding:0!important;color:var(--circle-ink)!important;font-size:calc(clamp(12px,3.85vw,16px)*var(--fz,1));font-weight:600!important;line-height:1.15;letter-spacing:-.035em;white-space:nowrap;overflow-wrap:normal}
+#v-home #statGrid .circle-value small{font-size:.68em;font-weight:600;flex:none}
+#v-home #statGrid .circle-value span{flex:none;min-width:0}
+#v-home #statGrid .circle-value.multi{flex-wrap:wrap;white-space:normal!important;overflow-wrap:anywhere!important}
+#v-home #statGrid .circle-value.multi span{max-width:100%;flex:auto;white-space:normal;overflow-wrap:anywhere}
+#v-home #statGrid .round-label{width:100%;font-size:calc(clamp(10px,3vw,12px)*var(--fz,1));font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+#v-home #statGrid .round-caption{font-size:calc(9px*var(--fz,1));line-height:1.25;color:var(--sub);overflow-wrap:anywhere;max-width:100%}
+html[data-skin="matte"] #v-home #tipBox .tip{box-shadow:var(--hard-shadow)!important;font-size:calc(11px*var(--fz,1));border:0!important}
+html[data-skin="matte"] #v-home #moneyCard,html[data-skin="matte"] #v-home #goalCard{flex:.45 0 auto;min-height:55px;border-radius:15px!important;box-shadow:var(--hard-shadow)!important;background:var(--card)!important;gap:9px}
+html[data-skin="matte"] #v-home #goalCard{background:var(--mint)!important}
+html[data-skin="matte"] #v-home #moneyCard:before,html[data-skin="matte"] #v-home #goalCard:before,html[data-skin="matte"] #v-home #moneyCard:after,html[data-skin="matte"] #v-home #goalCard:after{display:none}
+html[data-skin="matte"] #v-home #moneyCard .sv.hci,html[data-skin="matte"] #v-home #goalCard .sv.hci{width:36px!important;height:36px!important}
+html[data-skin="matte"] #v-home .homecard .t b{font-size:calc(14px*var(--fz,1));font-weight:650!important}
+html[data-skin="matte"] #v-home .homecard .t .muted{font-size:calc(11px*var(--fz,1))}
+html[data-skin="matte"] nav{box-shadow:var(--hard-shadow)!important}
+html[data-skin="matte"] nav .add{border-radius:50%!important;box-shadow:var(--hard-shadow)!important}
+html[data-skin="matte"][data-palette="cocoa"] #planBox:before,html[data-skin="matte"][data-palette="cocoa"] #ccBox:before{background:var(--stripe)}
+html[data-skin="matte"][data-palette="cocoa"] #planBox #plAdd{color:var(--circle-ink)!important;background:var(--berry)!important;box-shadow:var(--hard-shadow)!important}
+html[data-skin="matte"][data-palette="cocoa"] .piggy[data-illustration],html[data-skin="matte"][data-palette="cocoa"] .stat .ic .sv[data-illustration],html[data-skin="matte"][data-palette="cocoa"] .homecard .sv.hci[data-illustration],html[data-skin="matte"][data-palette="cocoa"] #planBox .big:after,html[data-skin="matte"][data-palette="cocoa"] #ccBox h3:after{filter:url(#cocoa-sticker-tone)!important}
+html[data-skin="matte"][data-palette="cocoa"] #v-home #mainCard .piggy[data-illustration="piggy"]{filter:url(#cocoa-sticker-tone)!important}
+html[data-skin="matte"] #v-hist #histSum .stat,html[data-skin="matte"] #planBox #plAdd,html[data-skin="matte"] #calStats .cal-stat{box-shadow:var(--hard-shadow)!important}
+html[data-skin="matte"] #sSkin .matte-swatch,html[data-skin="matte"] #sSkin .cocoa-swatch{display:block;flex:none;width:46px;height:56px;border:1px solid var(--line);border-radius:10px;box-shadow:var(--hard-shadow)}
+html[data-skin="matte"] #sSkin .matte-swatch{background:linear-gradient(180deg,#0C684A 0 33%,#F5A9CA 33% 66%,#FFF9F4 66%)}
+html[data-skin="matte"] #sSkin .cocoa-swatch{background:radial-gradient(circle,#FBF5E7 2.2px,transparent 2.6px) 0 0/12px 12px,linear-gradient(180deg,#52362A 0 51%,#B7CEE1 51% 78%,#FBF5E7 78%)}
+@media(max-width:360px){
+ html[data-skin="matte"] #v-home #statGrid{gap:5px;padding-inline:1px}
+ html[data-skin="matte"] #v-home #statGrid .stat.medallion .circle-value{font-size:calc(13px*var(--fz,1))}
+ #v-home #statGrid .round-caption{font-size:calc(8.5px*var(--fz,1))}
+}
+@media print{html[data-skin="matte"] body,html[data-skin="matte"].dark body{background:white!important}}
+
 </style>
 </head>
 <body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs><filter id="cocoa-sticker-tone" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="-.0095 .6212 .5982 0 -.0471  .946 .8449 -1.0055 0 .0522  .8413 .0608 -.1321 0 .0876  0 0 0 1 0"/></filter></defs></svg>
 <div class="wrap">
   <header id="hdr">
     <div class="month" id="hMonth">
@@ -1425,12 +1516,9 @@ html[data-skin="matte"] body[data-tab="money"] nav button svg{width:21px;height:
     <div class="sgl">风格</div>
     <div class="sg" id="sSkin">
       <button class="sr" data-skin="matte"><span class="matte-swatch" aria-hidden="true"></span><span>粉绿复古<small class="srs">森林绿、草莓粉、奶白与复古条纹</small></span><b class="ck">✓</b></button>
-      <button class="sr" data-skin="system"><span>简约（系统主题）<small class="srs">干净的银行风格，可以选颜色</small></span><b class="ck">✓</b></button>
-      <button class="sr" data-skin="cozy"><img class="skinth" src="themes/cozy/sofa_read.webp" alt=""><span>暖暖小家<small class="srs">手绘插画、纸张质感，会随时间换插图</small></span><b class="ck">✓</b></button>
+      <button class="sr" data-skin="cocoa"><span class="cocoa-swatch" aria-hidden="true"></span><span>可可蓝波点<small class="srs">深棕、奶油米白、柔和雾蓝与波点</small></span><b class="ck">✓</b></button>
     </div>
-    <div id="sThemeBox"><div class="sgl">系统主题颜色</div>
-    <div class="sg" id="sTheme"></div></div>
-    <div class="sfoot">之后会不定期加入新的特别主题</div>
+
   </div>
 
   <div class="sp hide" data-p="cats">
@@ -1631,15 +1719,13 @@ function renderHome(st){
     <div class="row muted"><span>已花 ${money(st.spent)}</span><button class="muted" id="editBudget">预算 ${money(st.budget)} ✎</button></div>`;
   $('editBudget').onclick=openSettings;
 
-  const cards=[];
-  if(st.daysLeft>0){
-    cards.push(`<div class="stat hl"><div class="label">接下来每天平均可花</div><b>${money(st.perDay)}</b><div class="ic">${ico('wallet')}</div></div>`);
-    cards.push(`<div class="stat"><div class="label">剩余天数</div><b>${st.daysLeft} 天</b><div class="muted">${st.todayD?'含今天':'整个月'}</div><div class="ic">${ico('cal')}</div></div>`);
-  }
-  if(st.elapsed>0){
-    cards.push(`<div class="stat"><div class="label">没花钱的日子</div><b>${st.noSpend} 天</b><div class="muted">${st.streak>1?'已连续 '+st.streak+' 天 '+ico('fire','ci'):'有花钱 '+st.spendDays+' 天'}</div><div class="ic" style="width:50px">${ico('sprout')}</div></div>`);
-    cards.push(`<div class="stat"><div class="label">记录笔数</div><b>${st.exps.length} 笔</b><div class="muted">${st.exps.length?'平均 '+money(st.spent/st.exps.length):'—'}</div><div class="ic" style="width:40px;bottom:14px;right:14px">${ico('receipt')}</div></div>`);
-  }
+  const round=(label,value,icon,sub='',accent=false,currency='')=>`<div class="round-stat" aria-label="${esc([label,currency,value,sub].filter(Boolean).join(' '))}"><div class="stat medallion${accent?' accent':''}"><div class="ic">${ico(icon)}</div><b class="circle-value">${currency?`<small>${esc(currency)}</small>`:''}<span>${esc(value)}</span></b></div><div class="round-label">${esc(label)}</div>${sub?`<div class="round-caption">${esc(sub)}</div>`:''}</div>`;
+  const cards=[
+    round('每天可花',st.daysLeft>0?fmt(st.perDay):'—','wallet',st.daysLeft>0?'':'月份已结束',true,st.daysLeft>0?S.cur:''),
+    round('剩余天数',st.daysLeft+'天','cal',st.daysLeft>0?(st.todayD?'含今天':'整个月'):''),
+    round('没花钱的日子',st.noSpend+'天','sprout',st.elapsed>0?(st.streak>1?'连续 '+st.streak+' 天':'有花钱 '+st.spendDays+' 天'):'尚未开始',true),
+    round('记录笔数',st.exps.length+'笔','receipt',st.exps.length?'平均 '+money(st.spent/st.exps.length):'')
+  ];
   $('statGrid').innerHTML=cards.join('');
 
   let tip='';
@@ -1686,10 +1772,11 @@ function renderCal(st){
 
 const DPAL=['#147457','#E18BAE','#82AA91','#D4AB65','#B16F87','#6DA4AD','#B3AC70','#D69B79','#8E91B3','#697B6B'];
 function drawDonut(st){
+  const palette=activeSkin()==='cocoa'?['#7C9FBB','#8A5C45','#C6A785','#B5CFE3','#B3836A','#798B99','#D2B894','#A6B8AA','#BD9586','#77675E']:DPAL;
   const cats=Object.entries(st.byCat).sort((a,b)=>b[1]-a[1]),B=st.budget||0,base=Math.max(B,st.spent)||1,R=15.9155,C=100;
-  let off=0;const segs=cats.map(([id,v],i)=>{const len=v/base*C,seg=`<circle r="${R}" cx="21" cy="21" fill="none" stroke="${DPAL[i%DPAL.length]}" stroke-width="5.2" stroke-dasharray="${Math.max(0,len-.4)} ${C}" stroke-dashoffset="${-off}"/>`;off+=len;return seg}).join('');
+  let off=0;const segs=cats.map(([id,v],i)=>{const len=v/base*C,seg=`<circle r="${R}" cx="21" cy="21" fill="none" stroke="${palette[i%palette.length]}" stroke-width="5.2" stroke-dasharray="${Math.max(0,len-.4)} ${C}" stroke-dashoffset="${-off}"/>`;off+=len;return seg}).join('');
   const usedP=B?st.spent/B*100:0,over=B&&st.spent>B;
-  const rows=cats.map(([id,v],i)=>{const c=catOf(id);return `<button type="button" data-f="${esc(id)}" aria-pressed="${filter===id}" aria-controls="listBox"><i style="background:${DPAL[i%DPAL.length]}"></i><span class="n"><span>${esc(c.name)}</span><span class="arrow" aria-hidden="true">›</span></span><span class="leg-numbers"><span class="v">${money(v)}</span><span class="p">${(B?v/B*100:st.spent?v/st.spent*100:0).toFixed(1)}%</span></span></button>`}).join('');
+  const rows=cats.map(([id,v],i)=>{const c=catOf(id);return `<button type="button" data-f="${esc(id)}" aria-pressed="${filter===id}" aria-controls="listBox"><i style="background:${palette[i%palette.length]}"></i><span class="n"><span>${esc(c.name)}</span><span class="arrow" aria-hidden="true">›</span></span><span class="leg-numbers"><span class="v">${money(v)}</span><span class="p">${(B?v/B*100:st.spent?v/st.spent*100:0).toFixed(1)}%</span></span></button>`}).join('');
   const remaining=B&&!over?`<div class="drow"><i style="background:var(--track)"></i><span class="n">还没用</span><span class="leg-numbers"><span class="v">${money(B-st.spent)}</span><span class="p">${(100-usedP).toFixed(1)}%</span></span></div>`:'';
   $('donutBox').innerHTML=`<h3 style="margin:0 0 12px">预算用在哪里</h3>
     <div class="budget-split"><div class="donut-side">
@@ -2231,6 +2318,16 @@ function fitHome(){
     const top=home.getBoundingClientRect().top+(window.scrollY||0);
     const room=Math.max(0,Math.floor(nav.getBoundingClientRect().top-top-11));
     home.style.setProperty('--home-fit',room+'px');
+    fitCircleValues();
+  });
+}
+function fitCircleValues(){
+  document.querySelectorAll('#statGrid .circle-value').forEach(el=>{
+    el.style.fontSize='';el.classList.remove('multi');
+    const available=el.clientWidth;if(!available)return;
+    let size=parseFloat(getComputedStyle(el).fontSize)||16;
+    while(el.scrollWidth>available+1&&size>10){size=Math.max(10,size-.5);el.style.fontSize=size+'px'}
+    if(el.scrollWidth>available+1)el.classList.add('multi');
   });
 }
 window.addEventListener('resize',fitHome,{passive:true});
@@ -2362,13 +2459,13 @@ function renderMoney(){
   $('planBox').innerHTML=`<div class="row" style="align-items:center"><h3 style="margin:0">${nm?'下个月':ymZh(planYM)}要付</h3>
       <div class="mnav" style="margin:0;gap:10px"><button data-pm="-1">‹</button><span style="font-size:calc(15px*var(--fz,1))">${ymZh(planYM)}</span><button data-pm="1">›</button></div></div>
     <div class="big" style="margin-top:8px">${money(c.total)}</div>
-    ${c.total?`<div class="pbar">${PK.map(([k,,,col])=>`<i style="width:${c.by[k]/T*100}%;background:${col}"></i>`).join('')}</div>`:''}
+    ${c.total?`<div class="pbar">${PK.map(([k,,,col])=>`<i style="width:${c.by[k]/T*100}%;background:var(--pay-${k},${col})"></i>`).join('')}</div>`:''}
     ${PK.map(([k,e,n,col])=>{const its=P.items.filter(i=>i.kind===k);const extra=k==='cc'?ccRow:'';if(!extra&&!its.length)return '';
       const det=k==='cc'&&extra&&its.length&&P.cc.on;
       const chk=det?(Math.abs(c.ccDet-c.cc)<.005?`<div class="ccchk ok">✓ 明细加起来 ${money(c.ccDet)}，跟信用卡账单一样</div>`
         :`<div class="ccchk bad">明细加起来 ${money(c.ccDet)}，${c.ccDet>c.cc?'比账单多':'比账单少'} ${money(Math.abs(c.ccDet-c.cc))}</div>`):'';
       const expanded=planOpenGroup===k;
-      return `<button type="button" class="pgrp2 plan-summary" data-plgroup="${k}" aria-expanded="${expanded}"><span><i class="d" style="background:${col}"></i>${n}</span><span>${money(c.by[k])}<em>${pct(c.by[k]/T*100)}</em></span><span class="plan-chevron" aria-hidden="true">›</span></button>${expanded?`<div class="plan-detail">${extra}${det?`<div class="ccdet">${its.map(row).join('')}</div>${chk}`:its.map(row).join('')}${its.length?'<div class="swhint">← 向左滑可以删除</div>':''}</div>`:''}`}).join('')}
+      return `<button type="button" class="pgrp2 plan-summary" data-plgroup="${k}" aria-expanded="${expanded}"><span><i class="d" style="background:var(--pay-${k},${col})"></i>${n}</span><span>${money(c.by[k])}<em>${pct(c.by[k]/T*100)}</em></span><span class="plan-chevron" aria-hidden="true">›</span></button>${expanded?`<div class="plan-detail">${extra}${det?`<div class="ccdet">${its.map(row).join('')}</div>${chk}`:its.map(row).join('')}${its.length?'<div class="swhint">← 向左滑可以删除</div>':''}</div>`:''}`}).join('')}
     ${!c.total&&!P.items.length?'<div class="muted" style="padding:10px 2px">还没有项目。可以加固定开销、SPayLater、信用卡、亲友周转。</div>':''}
     <div class="addrow"><button class="btn" id="plAdd">＋ 加一项</button></div>`;
   const L=ccSorted(),rev=L.slice().reverse(),mx=Math.max(1,...L.map(ccBal));
@@ -2490,10 +2587,10 @@ $('planBox').addEventListener('click',async e=>{
 const mqDark=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
 function isDark(){const a=S.appear||'light';return a==='dark'||(a==='auto'&&mqDark&&mqDark.matches)}
 function applyAppear(){const d=isDark();document.documentElement.classList.toggle('dark',d);if(typeof applySkin==='function')applySkin();
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=activeSkin()==='matte'?(d?'#172A24':'#FFF9F4'):(d?'#0E131A':'#F3F5F9')}
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=activeSkin()==='cocoa'?(d?'#271E1A':'#FBF5E7'):(d?'#172A24':'#FFF9F4')}
 if(mqDark){const f=()=>{if((S.appear||'light')==='auto')applyAppear()};mqDark.addEventListener?mqDark.addEventListener('change',f):mqDark.addListener(f)}
 const AP_N={light:'浅色',dark:'深色',auto:'跟随系统'};
-function drawAppear(){$('sAppear').querySelectorAll('[data-ap]').forEach(b=>b.classList.toggle('on',b.dataset.ap===(S.appear||'light')));if($('sLookVal'))$('sLookVal').innerHTML=activeSkin()==='matte'?`粉绿复古 · ${AP_N[S.appear||'light']}`:isCozy()?`暖暖小家 · ${AP_N[S.appear||'light']}`:`<i class="dot sm" style="background:${curTheme()[2]}"></i>${curTheme()[1]} · ${AP_N[S.appear||'light']}`}
+function drawAppear(){$('sAppear').querySelectorAll('[data-ap]').forEach(b=>b.classList.toggle('on',b.dataset.ap===(S.appear||'light')));if($('sLookVal'))$('sLookVal').textContent=SKIN_LABELS[activeSkin()]+' · '+AP_N[S.appear||'light']}
 $('sAppear').onclick=e=>{const b=e.target.closest('[data-ap]');if(!b)return;S.appear=b.dataset.ap;save();applyAppear();drawAppear()};
 function spGo(k){document.querySelectorAll('#setSheet .sp').forEach(x=>x.classList.toggle('hide',x.dataset.p!==k));$('spBack').classList.toggle('hide',k==='main');
   $('spTitle').textContent={main:'设置',look:'主题',cats:'分类',backup:'备份与还原'}[k];document.querySelectorAll('#setSheet .sp').forEach(x=>x.scrollTop=0)}
@@ -2763,28 +2860,24 @@ function drawSetCats(){
   $('sCats').innerHTML=S.cats.map(c=>`<div class="item" data-cid="${c.id}"><span class="dh" aria-label="拖动排序">≡</span><button class="emo icb" data-ico="${c.id}">${catIc(c)}</button><div class="t">${esc(c.name)}</div>${S.cats.length>1?`<button class="x" data-rm="${c.id}">删除</button>`:''}</div>`).join('');
   $('sNewIco').innerHTML=icHTML(newIc)||ico('other','ci');
 }
-const THEMES=[['blue','深海蓝','#0B4EA2'],['green','森林绿','#0F7A55'],['purple','暗夜紫','#5B3DB5'],['red','酒红','#A8243B'],['black','石墨黑','#2B3340']];
+const SKIN_LABELS={matte:'粉绿复古',cocoa:'可可蓝波点'};
 const CZ='themes/cozy/';
-const activeSkin=()=>S.skinVersion===3&&['matte','system','cozy'].includes(S.skin)?S.skin:'matte';
+const activeSkin=()=>S.skin==='cocoa'?'cocoa':'matte';
 const isCozy=()=>activeSkin()==='cozy';
 function czHeroKey(){const h=new Date().getHours(),d=Math.floor(Date.now()/864e5);
   const slot=h>=5&&h<10?['cook','breakfast']:h>=10&&h<14?['eat','cook']:h>=14&&h<18?['laundry','fold','draw_nap']:h>=18&&h<22?['sofa_read','phone']:['sleep','bed_laugh'];
   return slot[d%slot.length]}
-function applySkin(){const c=isCozy();document.documentElement.dataset.skin=activeSkin();
+function applySkin(){const c=isCozy();document.documentElement.dataset.skin='matte';document.documentElement.dataset.palette=activeSkin();
   if(c)document.querySelectorAll('img[data-czk]').forEach(im=>{const k=im.dataset.czk==='hero'?czHeroKey():im.dataset.czk,src=CZ+k+(isDark()?'_cut':'')+'.webp';if(im.getAttribute('src')!==src)im.src=src})}
-function drawSkin(){const k=activeSkin();$('sSkin').querySelectorAll('[data-skin]').forEach(b=>b.classList.toggle('on',b.dataset.skin===k));$('sThemeBox').classList.toggle('hide',k!=='system')}
-$('sSkin').onclick=e=>{const b=e.target.closest('[data-skin]');if(!b)return;S.skin=b.dataset.skin;S.skinVersion=3;save();applySkin();drawSkin();drawAppear();render();sfx('tap')};
+function drawSkin(){const k=activeSkin();$('sSkin').querySelectorAll('[data-skin]').forEach(b=>{const on=b.dataset.skin===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})}
+$('sSkin').onclick=e=>{const b=e.target.closest('[data-skin]');if(!b||!Object.hasOwn(SKIN_LABELS,b.dataset.skin))return;S.skin=b.dataset.skin;S.skinVersion=3;save();applySkin();drawSkin();drawAppear();render();sfx('tap')};
 const FSN={'0.88':'小','0.94':'较小','1':'标准','1.07':'较大','1.15':'大'};
 function applyFsz(){document.body.style.zoom='';document.documentElement.style.setProperty('--fz',S.fs||1)}
 function drawFsz(){const z=String(S.fs||1);$('sFsz').querySelectorAll('[data-fs]').forEach(b=>b.classList.toggle('on',b.dataset.fs===z));$('fszVal').textContent=FSN[z]||'标准'}
-$('sFsz').onclick=e=>{const b=e.target.closest('[data-fs]');if(!b)return;S.fs=+b.dataset.fs;save();applyFsz();drawFsz()};
-function applyTheme(){applySkin();applyFsz();const t=THEMES.find(x=>x[0]===S.theme)||THEMES[0];document.documentElement.dataset.theme=t[0];
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content='#F3F5F9'}
-function curTheme(){return THEMES.find(x=>x[0]===S.theme)||THEMES[0]}
-function drawThemes(){const k0=curTheme()[0];$('sTheme').innerHTML=THEMES.map(([k,n,c])=>`<button class="sr${k0===k?' on':''}" data-th="${k}"><i class="dot" style="background:${c}"></i><span>${n}</span><b class="ck">✓</b></button>`).join('')}
-$('sTheme').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;S.theme=b.dataset.th;applyTheme();save();drawThemes();drawAppear();render();sfx('tap')};
+$('sFsz').onclick=e=>{const b=e.target.closest('[data-fs]');if(!b)return;S.fs=+b.dataset.fs;save();applyFsz();drawFsz();fitHome()};
+function applyTheme(){applySkin();applyFsz();document.documentElement.dataset.theme='green'}
 function openSettings(){
-  spGo('main');drawThemes();drawSkin();drawAppear();drawSetMain();$('pdfMon').textContent=(+viewYM.slice(5))+'月';
+  spGo('main');drawSkin();drawAppear();drawSetMain();$('pdfMon').textContent=(+viewYM.slice(5))+'月';
   $('sMonthLbl').textContent=(+viewYM.slice(5))+'月预算';
   $('sBudget').value=budgetOf(viewYM);
   $('sDefault').value=S.defaultBudget;
