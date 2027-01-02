@@ -1296,9 +1296,9 @@ html[data-skin="matte"]{
   --circle-base:var(--paper);
   --circle-ink:var(--ink);
   --hero-track:rgba(255,255,255,.24);
-  --page-pattern:repeating-linear-gradient(90deg,rgba(247,180,207,.10) 0 12px,transparent 12px 24px);
+  --page-image:repeating-linear-gradient(90deg,rgba(247,180,207,.10) 0 12px,transparent 12px 24px);--page-size:auto;--page-position:0 0;
 }
-html[data-skin="matte"].dark{--hard-shadow:2px 3px 0 rgba(0,0,0,.32);--matte-shadow:var(--hard-shadow);--page-pattern:repeating-linear-gradient(90deg,rgba(247,180,207,.025) 0 12px,transparent 12px 24px)}
+html[data-skin="matte"].dark{--hard-shadow:2px 3px 0 rgba(0,0,0,.32);--matte-shadow:var(--hard-shadow);--page-image:repeating-linear-gradient(90deg,rgba(247,180,207,.025) 0 12px,transparent 12px 24px)}
 html[data-skin="matte"][data-palette="cocoa"]{
   --bg:#FBF5E7;--card:#FFFAEF;--paper:#FFF9ED;--cream:#FFFAEF;
   --ink:#493026;--sub:#796354;--soft:#EDE3D3;--track:#E9DAC8;--line:#D8C6B4;--frame:#785742;
@@ -1308,7 +1308,7 @@ html[data-skin="matte"][data-palette="cocoa"]{
   --circle-accent:#B7CEE1;--circle-base:#FFF9ED;--circle-ink:#493026;
   --hero-track:#9E826D;--shadow:rgba(0,0,0,.15)!important;
   --stripe:radial-gradient(circle,#9C7358 2px,transparent 2.35px) 0 0/22px 22px,radial-gradient(circle,#9C7358 2px,transparent 2.35px) 11px 11px/22px 22px,#FBF5E7;
-  --page-pattern:radial-gradient(circle,#A57B5C 1.9px,transparent 2.25px) 0 0/22px 22px,radial-gradient(circle,#A57B5C 1.9px,transparent 2.25px) 11px 11px/22px 22px;
+  --page-image:radial-gradient(circle,#A57B5C 1.9px,transparent 2.25px),radial-gradient(circle,#A57B5C 1.9px,transparent 2.25px);--page-size:22px 22px;--page-position:0 0,11px 11px;
   --pay-fixed:#83A6C0;--pay-spl:#D3B18B;--pay-cc:#986748;--pay-friend:#A1A8AB;
 }
 html[data-skin="matte"][data-palette="cocoa"].dark{
@@ -1318,9 +1318,9 @@ html[data-skin="matte"][data-palette="cocoa"].dark{
   --berry:#A7C2D7;--berry-light:#344756;--berry-dark:#BDD9EC;--mint:#32414A;--red:#F0A5A4;--green:#ADD5B7;
   --circle-accent:#314D60;--circle-base:#3E3028;--circle-ink:#F6EDDF;
   --stripe:radial-gradient(circle,#7D5C47 1.8px,transparent 2.1px) 0 0/22px 22px,radial-gradient(circle,#7D5C47 1.8px,transparent 2.1px) 11px 11px/22px 22px,#271E1A;
-  --page-pattern:radial-gradient(circle,#725442 1.8px,transparent 2.1px) 0 0/22px 22px,radial-gradient(circle,#725442 1.8px,transparent 2.1px) 11px 11px/22px 22px;
+  --page-image:radial-gradient(circle,#725442 1.8px,transparent 2.1px),radial-gradient(circle,#725442 1.8px,transparent 2.1px);
 }
-html[data-skin="matte"] body,html[data-skin="matte"].dark body{background-color:var(--bg)!important;background-image:var(--page-pattern)!important}
+html[data-skin="matte"] body,html[data-skin="matte"].dark body{background-color:var(--bg)!important;background-image:var(--page-image)!important;background-size:var(--page-size)!important;background-position:var(--page-position)!important;background-repeat:repeat!important}
 html[data-skin="matte"] .app-brand:not(.hide){font-size:calc(clamp(16px,4.65vw,21px)*var(--fz,1));font-weight:650;letter-spacing:-.055em;gap:6px}
 html[data-skin="matte"] .app-brand i{font-size:1.14em;font-weight:600}
 html[data-skin="matte"] .brand-flower{width:23px;height:25px;font-size:22px;background:transparent;text-shadow:none}
@@ -1376,6 +1376,47 @@ html[data-skin="matte"] #sSkin .cocoa-swatch{background:radial-gradient(circle,#
  #v-home #statGrid .round-caption{font-size:calc(8.5px*var(--fz,1))}
 }
 @media print{html[data-skin="matte"] body,html[data-skin="matte"].dark body{background:white!important}}
+
+
+/* Density follows the chosen text size. Cards retain natural height rather than
+   expanding to the bottom navigation. All text remains real, selectable and uncut. */
+html[data-skin="matte"]{--layout-scale:1;--page-gutter:17px}
+html[data-skin="matte"][data-density="small"]{--page-gutter:19px}
+html[data-skin="matte"][data-density="compact"]{--page-gutter:22px}
+html[data-skin="matte"] .wrap{padding-inline:var(--page-gutter)}
+html[data-skin="matte"] body[data-tab="home"] #hdr{height:calc(clamp(49px,6.2vh,62px)*var(--layout-scale));min-height:44px;margin-bottom:calc(12px*var(--layout-scale))}
+html[data-skin="matte"] body[data-tab="home"] #v-home:not(.hide){min-height:0!important;gap:calc(clamp(13px,1.85vh,18px)*var(--layout-scale));justify-content:flex-start;padding-bottom:8px}
+html[data-skin="matte"] #v-home #mainCard{flex:0 0 auto!important;justify-content:center;min-height:calc(clamp(184px,22vh,205px)*var(--layout-scale));padding:calc(18px*var(--layout-scale)) calc(17px*var(--layout-scale)) calc(22px*var(--layout-scale));border-radius:calc(16px*var(--layout-scale))!important}
+html[data-skin="matte"] #v-home #mainCard .mnav{margin-bottom:3px}
+html[data-skin="matte"] #v-home #mainCard .mnav button{min-height:28px}
+html[data-skin="matte"] #v-home #mainCard .big{margin:4px 0 3px}
+html[data-skin="matte"] #v-home #mainCard .bar{margin:calc(11px*var(--layout-scale)) 0 calc(9px*var(--layout-scale))}
+html[data-skin="matte"] #v-home #mainCard .piggy[data-illustration="piggy"]{width:calc(clamp(50px,14vw,63px)*var(--layout-scale));height:calc(clamp(50px,14vw,63px)*var(--layout-scale));right:calc(13px*var(--layout-scale));top:calc(12px*var(--layout-scale))}
+html[data-skin="matte"] #v-home #statGrid{margin:4px 0 2px!important;gap:clamp(5px,1.7vw,10px);padding:0 2px 3px}
+html[data-skin="matte"] #v-home #statGrid .stat.medallion{max-width:calc(89px*var(--layout-scale));padding:6% 4%!important;gap:2px}
+html[data-skin="matte"] #v-home #statGrid .stat.medallion .ic{height:calc(clamp(24px,7.6vw,30px)*var(--layout-scale))!important;width:calc(clamp(24px,7.6vw,30px)*var(--layout-scale))!important}
+html[data-skin="matte"] #v-home #statGrid .round-stat{gap:5px}
+html[data-skin="matte"] #v-home #tipBox .tip{padding:calc(9px*var(--layout-scale)) calc(10px*var(--layout-scale));min-height:34px}
+html[data-skin="matte"] #v-home #moneyCard,html[data-skin="matte"] #v-home #goalCard{flex:0 0 auto!important;min-height:calc(68px*var(--layout-scale));padding:calc(10px*var(--layout-scale)) calc(13px*var(--layout-scale))!important;border-radius:calc(15px*var(--layout-scale))!important;margin:0!important;gap:calc(9px*var(--layout-scale))}
+html[data-skin="matte"] #v-home #moneyCard .sv.hci,html[data-skin="matte"] #v-home #goalCard .sv.hci{width:calc(40px*var(--layout-scale))!important;height:calc(40px*var(--layout-scale))!important}
+/* Dense mode also trims excess space on the remaining pages; regular touch targets
+   are preserved, and unusually large numbers or notes can still grow their rows. */
+html[data-skin="matte"][data-density="compact"] .card:not(#mainCard),html[data-skin="matte"][data-density="small"] .card:not(#mainCard){padding:calc(17px*var(--layout-scale)) calc(15px*var(--layout-scale));margin-bottom:calc(12px*var(--layout-scale));border-radius:calc(16px*var(--layout-scale))!important}
+html[data-skin="matte"][data-density="compact"] #v-money #planBox,html[data-skin="matte"][data-density="compact"] #v-money #ccBox,html[data-skin="matte"][data-density="small"] #v-money #planBox,html[data-skin="matte"][data-density="small"] #v-money #ccBox{padding:18px 11px 11px;margin-bottom:10px}
+html[data-skin="matte"][data-density="compact"] #v-hist #histSum .stat,html[data-skin="matte"][data-density="small"] #v-hist #histSum .stat{min-height:0!important;padding:11px 9px}
+html[data-skin="matte"][data-density="compact"] #v-hist #histBox .mrow,html[data-skin="matte"][data-density="small"] #v-hist #histBox .mrow{padding:9px 11px;margin-bottom:9px}
+html[data-skin="matte"][data-density="compact"] .item,html[data-skin="matte"][data-density="small"] .item{padding-block:8px}
+html[data-skin="matte"][data-density="compact"] #calendarCard{padding:10px 8px}
+html[data-skin="matte"][data-density="compact"] #v-cal #dayBox{padding:10px 11px}
+html[data-skin="matte"][data-density="compact"] .field{padding-inline:11px;min-height:44px;margin-bottom:8px}
+html[data-skin="matte"][data-density="compact"] .field input{padding-block:10px}
+html[data-skin="matte"][data-density="compact"] .field textarea.record-text{padding-block:10px}
+html[data-skin="matte"][data-density="compact"] .btn{padding-block:11px;min-height:42px}
+html[data-skin="matte"][data-density="compact"] nav{max-width:496px;padding:5px 5px}
+html[data-skin="matte"][data-density="compact"] nav .add{width:44px;height:44px;font-size:28px}
+html[data-skin="matte"][data-density="compact"] nav button svg{width:20px;height:20px}
+@media(max-width:360px){html[data-skin="matte"] .wrap{padding-inline:12px}html[data-skin="matte"] #v-home #statGrid .stat.medallion{max-width:calc(86px*var(--layout-scale))}}
+@media(max-width:335px){html[data-skin="matte"] #v-home #statGrid{gap:4px}html[data-skin="matte"] #v-home #statGrid .stat.medallion{padding:5% 3%!important}html[data-skin="matte"] #v-home #statGrid .round-label{font-size:calc(10px*var(--fz,1))}}
 
 </style>
 </head>
@@ -2872,7 +2913,12 @@ function applySkin(){const c=isCozy();document.documentElement.dataset.skin='mat
 function drawSkin(){const k=activeSkin();$('sSkin').querySelectorAll('[data-skin]').forEach(b=>{const on=b.dataset.skin===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})}
 $('sSkin').onclick=e=>{const b=e.target.closest('[data-skin]');if(!b||!Object.hasOwn(SKIN_LABELS,b.dataset.skin))return;S.skin=b.dataset.skin;S.skinVersion=3;save();applySkin();drawSkin();drawAppear();render();sfx('tap')};
 const FSN={'0.88':'小','0.94':'较小','1':'标准','1.07':'较大','1.15':'大'};
-function applyFsz(){document.body.style.zoom='';document.documentElement.style.setProperty('--fz',S.fs||1)}
+function applyFsz(){document.body.style.zoom='';
+  const f=Number(S.fs)||1,root=document.documentElement;
+  root.style.setProperty('--fz',f);
+  root.style.setProperty('--layout-scale',f<=.88?.82:f<=.94?.91:f>=1.15?1.08:f>=1.07?1.04:1);
+  root.dataset.density=f<=.88?'compact':f<=.94?'small':'normal';
+}
 function drawFsz(){const z=String(S.fs||1);$('sFsz').querySelectorAll('[data-fs]').forEach(b=>b.classList.toggle('on',b.dataset.fs===z));$('fszVal').textContent=FSN[z]||'标准'}
 $('sFsz').onclick=e=>{const b=e.target.closest('[data-fs]');if(!b)return;S.fs=+b.dataset.fs;save();applyFsz();drawFsz();fitHome()};
 function applyTheme(){applySkin();applyFsz();document.documentElement.dataset.theme='green'}
