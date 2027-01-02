@@ -1451,6 +1451,43 @@ html[data-skin="matte"][data-palette="cocoa"] #v-home #backHist{
 }
 @media print{html[data-skin="matte"][data-palette="cocoa"],html[data-skin="matte"][data-palette="cocoa"] body{background:#fff!important}}
 
+/* Settings density: compact, readable groups with independent sound volume. */
+#setSheet{padding:9px 13px 0!important;max-height:92vh;max-height:92dvh}
+#setSheet .grab{margin-bottom:7px}
+#setSheet h2{padding:1px 0 5px;margin-bottom:3px}
+#setSheet .sp{margin:0 -13px;padding:0 13px calc(12px + env(safe-area-inset-bottom))}
+#setSheet .sgl{margin:9px 3px 5px;font-size:calc(12px*var(--fz,1));line-height:1.3}
+#setSheet .sg{margin-bottom:7px;border-radius:12px!important}
+#setSheet .sr{min-height:44px;padding:0 11px;gap:8px;font-size:calc(15px*var(--fz,1))}
+html[data-density="compact"] #setSheet .sr{min-height:40px}
+#setSheet .sr input:not([type=range]){padding:8px 0}
+#setSheet .sr em{font-size:calc(13px*var(--fz,1))}
+#setSheet .sfoot{margin:8px 0 3px;font-size:calc(11px*var(--fz,1))}
+#setSheet .font-setting{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);min-height:44px;padding:3px 7px 3px 11px}
+#setSheet .font-copy{display:flex;flex-direction:column;gap:1px;font-size:calc(14px*var(--fz,1));white-space:nowrap}
+#setSheet .font-copy em{font-size:calc(11px*var(--fz,1));color:var(--sub);font-style:normal}
+#setSheet .fsz{flex:1;max-width:230px;gap:2px;padding:0;min-width:0}
+#setSheet .fsz button{height:36px;border-radius:7px;font-size:calc(var(--a)*var(--fz,1))!important}
+#setSheet #soundBtn{border-bottom:1px solid var(--line)}
+#setSheet .volume-row{display:flex;align-items:center;gap:8px;padding:2px 9px 2px 11px;min-height:44px;color:var(--ink);font-size:calc(14px*var(--fz,1))}
+#setSheet .volume-row label{flex:none;white-space:nowrap}
+#setSheet #sVolume{flex:1;min-width:34px;width:100%;height:36px;appearance:none;-webkit-appearance:none;background:transparent;border:0;padding:0;accent-color:var(--brand);cursor:pointer}
+#setSheet #sVolume::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(to right,var(--brand) 0%,var(--brand) var(--volume,100%),var(--line) var(--volume,100%),var(--line) 100%)}
+#setSheet #sVolume::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:19px;height:19px;border-radius:50%;margin-top:-7px;background:var(--card);border:2px solid var(--brand);box-shadow:1px 2px 0 #0002}
+#setSheet #sVolume::-moz-range-track{height:5px;border-radius:5px;background:var(--line)}
+#setSheet #sVolume::-moz-range-progress{height:5px;border-radius:5px;background:var(--brand)}
+#setSheet #sVolume::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--card);border:2px solid var(--brand)}
+#setSheet #sVolVal{flex:none;width:4ch;text-align:right;font-size:calc(12px*var(--fz,1));font-variant-numeric:tabular-nums;color:var(--sub)}
+#setSheet #volumePreview{flex:none;min-height:34px;padding:0 7px;border-radius:7px;background:var(--tint);color:var(--ink);font-size:calc(12px*var(--fz,1))}
+#setSheet #volumePreview:disabled{opacity:.4;cursor:default}
+#setSheet #sSkin .sr{padding-block:6px}
+html #setSheet #sSkin .matte-swatch,html #setSheet #sSkin .cocoa-swatch{width:35px;height:43px;border-radius:7px}
+#setSheet .sg.sgpad{padding:2px 10px}
+#setSheet .catlist .item{padding-block:4px}
+#setSheet .newcat{padding:4px 0;gap:7px}
+#setSheet .newcat textarea.record-text{padding:8px 0}
+@media(max-width:340px){#setSheet .font-setting{gap:3px}#setSheet .fsz{gap:0}#setSheet .volume-row{gap:5px}}
+
 </style>
 </head>
 <body>
@@ -1565,10 +1602,12 @@ html[data-skin="matte"][data-palette="cocoa"] #v-home #backHist{
     <div class="sg">
       <button class="sr" data-sp="look"><span>主题</span><em id="sLookVal"></em><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
       <button class="sr" data-sp="cats"><span>分类</span><em id="sCatVal"></em><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-      <div class="sr" style="border-bottom:0;min-height:44px"><span>字体大小</span><em id="fszVal"></em></div>
-      <div class="fsz" id="sFsz"><button data-fs="0.88" style="font-size:12px">A</button><button data-fs="0.94" style="font-size:14px">A</button><button data-fs="1" style="font-size:16px">A</button><button data-fs="1.07" style="font-size:18px">A</button><button data-fs="1.15" style="font-size:21px">A</button></div>
-      <div class="fszl" style="border-bottom:1px solid var(--line)"><span>小</span><span>标准</span><span>大</span></div>
-      <button class="sr" id="soundBtn"><span>音效</span><i class="tog"></i></button>
+      <div class="font-setting">
+        <div class="font-copy"><span>字体大小</span><em id="fszVal"></em></div>
+        <div class="fsz" id="sFsz" role="group" aria-label="字体大小"><button data-fs="0.88" style="--a:12px" aria-label="小">A</button><button data-fs="0.94" style="--a:14px" aria-label="较小">A</button><button data-fs="1" style="--a:16px" aria-label="标准">A</button><button data-fs="1.07" style="--a:18px" aria-label="较大">A</button><button data-fs="1.15" style="--a:21px" aria-label="大">A</button></div>
+      </div>
+      <button class="sr" id="soundBtn" aria-pressed="true"><span>音效</span><i class="tog" aria-hidden="true"></i></button>
+      <div class="volume-row"><label for="sVolume">音量</label><input id="sVolume" type="range" min="0" max="100" step="1" value="100"><output id="sVolVal" for="sVolume">100%</output><button id="volumePreview" type="button" aria-label="试听当前音量">试听</button></div>
     </div>
     <div class="sgl">资料</div>
     <div class="sg">
@@ -2953,7 +2992,7 @@ function applyFsz(){document.body.style.zoom='';
   root.style.setProperty('--layout-scale',f<=.88?.82:f<=.94?.91:f>=1.15?1.08:f>=1.07?1.04:1);
   root.dataset.density=f<=.88?'compact':f<=.94?'small':'normal';
 }
-function drawFsz(){const z=String(S.fs||1);$('sFsz').querySelectorAll('[data-fs]').forEach(b=>b.classList.toggle('on',b.dataset.fs===z));$('fszVal').textContent=FSN[z]||'标准'}
+function drawFsz(){const z=String(S.fs||1);$('sFsz').querySelectorAll('[data-fs]').forEach(b=>{const selected=b.dataset.fs===z;b.classList.toggle('on',selected);b.setAttribute('aria-pressed',String(selected))});$('fszVal').textContent=FSN[z]||'标准'}
 $('sFsz').onclick=e=>{const b=e.target.closest('[data-fs]');if(!b)return;S.fs=+b.dataset.fs;save();applyFsz();drawFsz();fitHome()};
 function applyTheme(){applySkin();applyFsz();document.documentElement.dataset.theme='green'}
 function openSettings(){
@@ -3064,8 +3103,9 @@ function stopSqueezes(){
   for(const node of bubblePlaying){try{if(a){const now=a.currentTime;node.g.gain.cancelScheduledValues(now);node.g.gain.setTargetAtTime(0,now,.002);node.src.stop(now+.010)}else node.src.stop()}catch(e){}bubblePlaying.delete(node)}
   bubbleLock=0;
 }
+function soundVolume(){const n=S.sfxVolume==null?100:Number(S.sfxVolume);return Number.isFinite(n)?Math.max(0,Math.min(100,Math.round(n))):100}
 function playBubble(name){
-  if(S.muted)return;
+  if(S.muted||soundVolume()===0)return;
   const now=performance.now(),priority=bubbleOutcome.has(name);
   // Keep a completed save sound intact, while eliminating late clicks and stacked tails.
   if(!priority&&(now<bubbleLock||now-bubbleLast<35))return;
@@ -3074,12 +3114,12 @@ function playBubble(name){
   stopSqueezes();bubbleLast=now;if(priority)bubbleLock=now+(name==='sparkle'?230:name==='coin'||name==='buy'||name==='saveSuccess'?150:90);
   const ticket=bubbleTicket;
   const start=()=>{
-    if(ticket!==bubbleTicket||S.muted)return;
+    if(ticket!==bubbleTicket||S.muted||soundVolume()===0)return;
     // If mobile audio activation is slow, drop an outdated sound instead of replaying it late.
     const latency=performance.now()-now;
     if(latency>85){bubbleStatus(name,'skipped-late');return}
     const src=a.createBufferSource(),g=a.createGain(),node={src,g};
-    src.buffer=buf;g.gain.value=1;src.connect(g);g.connect(a.destination);bubblePlaying.add(node);
+    src.buffer=buf;g.gain.value=soundVolume()/100;src.connect(g);g.connect(a.destination);bubblePlaying.add(node);
     src.onended=()=>{bubblePlaying.delete(node);try{src.disconnect();g.disconnect()}catch(e){}};
     src.start(a.currentTime);bubbleStatus(name,'playing');document.documentElement.dataset.sfxDispatchMs=String(Math.round(latency));
   };
@@ -3133,7 +3173,7 @@ function stopMusic(keepWant){if(!keepWant)musWant=null;clearInterval(musTimer);m
   musGain=null;musCur=null}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopMusic(true);stopSqueezes()}else if(musWant&&sceneEl.classList.contains('show'))playMusic(musWant)});
 const SFXMAP=[
-  ['[data-ip],#ipNo,#icoModal,[data-ico],#sNewIco,[data-pickback],#saveBtn,#delBtn,#ccSave,#ccDel,#plSave,#plDel,#gSave,#gDel,#plCarry,[data-pdel],[data-q],[data-gdone],#sSkin button[data-skin],#mpOk,[data-opt],[data-kidbtn],[data-pick],#pickModal,#mYes,#mNo,#roomBox,#soundBtn',null],
+  ['[data-ip],#ipNo,#icoModal,[data-ico],#sNewIco,[data-pickback],#saveBtn,#delBtn,#ccSave,#ccDel,#plSave,#plDel,#gSave,#gDel,#plCarry,[data-pdel],[data-q],[data-gdone],#sSkin button[data-skin],#mpOk,[data-opt],[data-kidbtn],[data-pick],#pickModal,#mYes,#mNo,#roomBox,#soundBtn,#sVolume,#volumePreview',null],
   ['#addBtn,[data-edit],#openSet,#editBudget,#addForDay,#exportBtn,#importBtn','open'],
   ['[data-close],#mask','close'],
   ['[data-go],#homeCard,#moneyCard,#goalCard,[data-gopen],#gBack,[data-ym],#backHist','nav'],
@@ -3173,7 +3213,20 @@ document.addEventListener('click',e=>{
 // Physical keyboard feedback belongs to iOS. Do not attach any input-event sounds.
 // Prepare decoded samples once, before the next user interaction.
 try{prepareBubbleAudio()}catch(e){}
-function drawSoundBtn(){$('soundBtn').classList.toggle('on',!S.muted)}
+function drawSoundBtn(){
+  const btn=$('soundBtn'),v=soundVolume(),range=$('sVolume');
+  btn.classList.toggle('on',!S.muted);btn.setAttribute('aria-pressed',String(!S.muted));
+  range.value=String(v);range.style.setProperty('--volume',v+'%');
+  range.setAttribute('aria-valuetext',v+'%');$('sVolVal').textContent=v+'%';
+  $('volumePreview').disabled=!!S.muted||v===0;
+}
+function applySoundVolume(){
+  S.sfxVolume=Math.max(0,Math.min(100,Math.round(Number($('sVolume').value)||0)));
+  stopSqueezes();drawSoundBtn();
+}
+$('sVolume').addEventListener('input',applySoundVolume);
+$('sVolume').addEventListener('change',()=>{applySoundVolume();save()});
+$('volumePreview').onclick=()=>sfx('tap');
 $('soundBtn').onclick=()=>{S.muted=!S.muted;save();drawSoundBtn();if(S.muted){stopMusic(true);stopSqueezes()}else sfx('coin')};
 window.addEventListener('pagehide',save);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
